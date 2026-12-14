@@ -18,6 +18,8 @@ private:
     std::vector<std::unique_ptr<Model>> objects;
     std::unique_ptr<Model> quad;
 
+    std::unique_ptr<Material> quad_material;
+
 public:
     SceneRearViewMirror();
     ~SceneRearViewMirror();

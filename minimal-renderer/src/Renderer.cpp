@@ -7,18 +7,8 @@
 #include "Renderer.h"
 
 Renderer::Renderer() {
-    SetBlending(m_blending);
-    SetBlendFunction(BlendFunc::SRC_ALPHA, BlendFunc::ONE_MINUS_SRC_ALPHA);
-    SetBlendEquation(BlendEquation::ADD); // this is the default 
-
-    SetDepthTest(m_depth_buffer);
-    SetStencilTest(m_stencil_buffer);
-
-    SetWireframeRender(m_wireframe);
-
-    SetFaceCulling(m_face_culling);
-    SetFaceCullingMode(FaceCullMode::BACK);
-
+    // Set default state
+    ResetState();
     // Log OpenGL stats
 #ifndef NDEBUG
     std::cout << "OpenGL Version: \t" << glGetString(GL_VERSION) << std::endl;
@@ -80,6 +70,29 @@ void Renderer::Draw(Model& obj) {
             material->Unbind();
         }
     }
+}
+
+void Renderer::ResetState() {
+    SetBlending(true);
+    SetBlendFunction(BlendFunc::SRC_ALPHA, BlendFunc::ONE_MINUS_SRC_ALPHA);
+    SetBlendEquation(BlendEquation::ADD);
+
+    SetDepthTest(true);
+    SetDepthFunction(TestingFunc::LESS);
+    GLCall(glDepthMask(GL_TRUE));
+
+    SetStencilTest(true);
+    SetStencilFunction(TestingFunc::ALWAYS, 0, 0xFF);
+    SetStencilOperation(StencilOp::KEEP, StencilOp::KEEP, StencilOp::KEEP);
+    SetStencilMask(0xFF);
+
+    SetFaceCulling(true);
+    SetFaceCullingMode(FaceCullMode::BACK);
+    SetFrontFace(FrontFace::CCW);
+
+    SetWireframeRender(false);
+
+    SetBackgroundColor({ 0.1f, 0.1f, 0.1f, 1.0f });
 }
 #pragma endregion
 

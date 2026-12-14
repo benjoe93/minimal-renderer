@@ -23,6 +23,8 @@ private:
     std::unique_ptr<Model> quad_sharpen;
     std::unique_ptr<Model> quad_edge;
 
+    std::unique_ptr<Material> quad_material;
+
 public:
     SceneFramebuffer();
     ~SceneFramebuffer();

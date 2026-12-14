@@ -62,12 +62,9 @@ SceneFramebuffer::SceneFramebuffer()
         Transform()
     );
 
-    auto quad_material = ResourceManager::Get().GetMaterial("quad_material");
-    if (!quad_material) {
-        quad_material = ResourceManager::Get().CreateMaterial("quad_material", BUFFER_VERT_PATH, BUFFER_VERT_PATH);
-        quad_material->AddTexture("screenTexture", render_target);
-    }
-    quad_normal->SetMaterialSlot(0, quad_material);
+    quad_material = std::make_unique<Material>(BUFFER_VERT_PATH, BUFFER_FRAG_PATH);
+    quad_material->AddTexture("screenTexture", render_target);
+    quad_normal->SetMaterialSlot(0, quad_material.get());
 
     ConstructScene();
 }
@@ -111,7 +108,7 @@ void SceneFramebuffer::OnRender()
     }
 
     // second pass
-    framebuffer->Unbind();
+    AppState::Get().GetViewport()->Bind();
     Renderer::Get().SetDepthTest(false);
     Renderer::Get().SetBackgroundColor(glm::vec4(1.0f, 1.0f, 1.0f, 1.0f));
     Renderer::Get().Clear(GL_COLOR_BUFFER_BIT);

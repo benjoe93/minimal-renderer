@@ -1,7 +1,9 @@
 #include <algorithm>
 #include <iostream>
+#include <filesystem>
 #include <GLAD/glad.h>
 #include <GLFW/glfw3.h>
+#include "vendor/imgui/imgui.h"
 
 #include "Renderer.h"
 #include "Camera.h"
@@ -34,6 +36,16 @@ void UpdateWindowTitle(GLFWwindow* window, const std::string &scene_name, double
 
 int main()
 {
+    // Capture the launch directory BEFORE the chdir below, so imgui.ini stays next to the exe/launch dir
+    // instead of ending up in the source tree. Must be static: ImGui's IniFilename stores only the raw
+    // const char* (no copy), so the string has to outlive ImGui.
+    static const std::string ini_path = (std::filesystem::current_path() / "imgui.ini").string();
+
+    // Make relative resource paths (e.g. "resources/shaders/...") resolve regardless of where the exe is launched
+    // from. RESOURCE_DIR is a compile-time define pointing at the resources folder; its parent is the project root.
+    // Note: a trailing slash in RESOURCE_DIR would make parent_path() return the folder itself.
+    std::filesystem::current_path(std::filesystem::path(RESOURCE_DIR).parent_path());
+
     // GLFW: init& config
     glfwInit();
     glfwWindowHint(GLFW_CONTEXT_VERSION_MAJOR, 3);
@@ -67,6 +79,7 @@ int main()
 
     EditorUI editor_ui;
     editor_ui.Init(window);
+    ImGui::GetIO().IniFilename = ini_path.c_str();
     Viewport viewport;
     AppState::Get().SetViewport(&viewport);
 
@@ -96,9 +109,10 @@ int main()
         // Handle scene switching from menu
         std::string requested_scene = editor_ui.GetRequestedScene();
         if (!requested_scene.empty()) {
-            current_scene = SceneRegistry::Get().CreateScene(requested_scene);
+            current_scene.reset();  // destroy the old scene
+            renderer.ResetState();  // restore defaults
+            current_scene = SceneRegistry::Get().CreateScene(requested_scene);  // constructor can now override them
             editor_ui.ClearSceneRequest();
-            renderer.SetBackgroundColor({ 0.1f, 0.1f, 0.1f, 1.0f });
             AppState::Get().GetActiveCamera().Reset();
         }
 

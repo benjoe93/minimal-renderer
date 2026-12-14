@@ -58,19 +58,12 @@ SceneRearViewMirror::SceneRearViewMirror()
         Transform()
     );
 
-    auto quad_material = ResourceManager::Get().GetMaterial("framebuffer_material");
-    if (quad_material) {
-        quad_material = ResourceManager::Get().CreateMaterial(
-            "framebuffer_material",
-            "resources/shaders/03_AdvancedOpenGL/04_Framebuffer/framebuffer.vert",
-            "resources/shaders/03_AdvancedOpenGL/04_Framebuffer/mirror.frag"
-        );
-    }
-    quad->SetMaterialSlot(0, quad_material);
-
-    for (auto mat : quad->GetAllMaterials()) {
-        mat->AddTexture("screenTexture", render_target);
-    }
+    quad_material = std::make_unique<Material>(
+        "resources/shaders/03_AdvancedOpenGL/04_Framebuffer/framebuffer.vert",
+        "resources/shaders/03_AdvancedOpenGL/04_Framebuffer/mirror.frag"
+    );
+    quad_material->AddTexture("screenTexture", render_target);
+    quad->SetMaterialSlot(0, quad_material.get());
 
     ConstructScene();
 }
@@ -120,7 +113,7 @@ void SceneRearViewMirror::OnRender()
     }
 
     // second pass
-    framebuffer->Unbind();
+    AppState::Get().GetViewport()->Bind();
     Renderer::Get().Clear();
 
     cam.AddYaw(-180.0f);

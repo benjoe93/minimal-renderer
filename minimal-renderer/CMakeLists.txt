@@ -35,6 +35,7 @@ set(SCENE_SOURCES
     "src/scenes/19_SceneRearViewMirror.cpp"
     "src/scenes/20_SceneCubemap.cpp"
     "src/scenes/21_SceneAdvancedGLSL.cpp"
+    # "src/scenes/22_SceneGeometryShader.cpp"
     # "src/scenes/_SceneEmpty.cpp"  # Template - not compiled
 )
 
@@ -72,6 +73,7 @@ set(SCENE_HEADERS
     "src/scenes/19_SceneRearViewMirror.h"
     "src/scenes/20_SceneCubemap.h"
     "src/scenes/21_SceneAdvancedGLSL.h"
+    "src/scenes/22_SceneGeometryShader.h"
     # "src/scenes/_SceneEmpty.h"  # Template - not compiled
 )
 
@@ -106,6 +108,10 @@ target_link_libraries(${PROJECT_NAME} PRIVATE
     opengl32        # Windows OpenGL
     glfw3           # GLFW static lib
     assimp-vc143-mt # Assimp (exact name from your VS project)
+)
+
+target_compile_definitions(${PROJECT_NAME} PRIVATE
+    RESOURCE_DIR="${CMAKE_CURRENT_SOURCE_DIR}/resources"
 )
 
 # Platform-specific settings

@@ -137,6 +137,8 @@ class Renderer {
     #pragma endregion
 
     #pragma region RenderSettings
+        /** Restore the default render state (Same as startup) */
+        void ResetState();
         // Render state
         void SetBlending(bool enabled);
         void SetDepthTest(bool enabled);
