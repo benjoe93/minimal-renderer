@@ -19,7 +19,7 @@ Renderer::Renderer() {
 #endif
 }
 
-Renderer& Renderer::Get() {
+Renderer &Renderer::Get() {
     static auto m_instance = Renderer();
     return m_instance;
 }
@@ -47,21 +47,21 @@ void Renderer::Tick(double current_time) {
 }
 
 #pragma region DrawFunctions
-void Renderer::Draw(const VertexArray& va, const IndexBuffer& ib, Material* material) const {
+void Renderer::Draw(const VertexArray &va, const IndexBuffer &ib, Material *material) const {
     material->Bind();
     va.Bind();
     GLCall(glDrawElements(GL_TRIANGLES, static_cast<GLsizei>(ib.GetCount()), GL_UNSIGNED_INT, nullptr));
 }
 
-void Renderer::Draw(const VertexArray& va, int count, Material* material) const {
+void Renderer::Draw(const VertexArray &va, int count, Material *material) const {
     material->Bind();
     va.Bind();
     GLCall(glDrawArrays(GL_TRIANGLES, 0, count));
 }
 
-void Renderer::Draw(Model& obj) {
-    for (auto& mesh : obj.GetMeshes()) {
-        Material* material = obj.GetMaterialForMesh(mesh.get());
+void Renderer::Draw(Model &obj) {
+    for (auto &mesh: obj.GetMeshes()) {
+        Material *material = obj.GetMaterialForMesh(mesh.get());
 
         if (material) {
             material->Bind();
@@ -92,7 +92,7 @@ void Renderer::ResetState() {
 
     SetWireframeRender(false);
 
-    SetBackgroundColor({ 0.1f, 0.1f, 0.1f, 1.0f });
+    SetBackgroundColor({0.1f, 0.1f, 0.1f, 1.0f});
 }
 #pragma endregion
 
@@ -102,8 +102,7 @@ void Renderer::SetBlending(bool enabled) {
 
     if (enabled) {
         GLCall(glEnable(GL_BLEND));
-    }
-    else {
+    } else {
         GLCall(glDisable(GL_BLEND));
     }
 }
@@ -113,8 +112,7 @@ void Renderer::SetDepthTest(bool enabled) {
 
     if (enabled) {
         GLCall(glEnable(GL_DEPTH_TEST));
-    }
-    else {
+    } else {
         GLCall(glDisable(GL_DEPTH_TEST));
     }
 }
@@ -124,8 +122,7 @@ void Renderer::SetFaceCulling(bool enabled) {
 
     if (enabled) {
         GLCall(glEnable(GL_CULL_FACE));
-    }
-    else {
+    } else {
         GLCall(glDisable(GL_CULL_FACE));
     }
 }
@@ -135,8 +132,7 @@ void Renderer::SetStencilTest(bool enabled) {
 
     if (enabled) {
         GLCall(glEnable(GL_STENCIL_TEST));
-    }
-    else {
+    } else {
         GLCall(glDisable(GL_STENCIL_TEST));
     }
 }
@@ -146,8 +142,7 @@ void Renderer::SetWireframeRender(bool enabled) {
 
     if (enabled) {
         GLCall(glPolygonMode(GL_FRONT_AND_BACK, GL_LINE));
-    }
-    else {
+    } else {
         GLCall(glPolygonMode(GL_FRONT_AND_BACK, GL_FILL));
     }
 }

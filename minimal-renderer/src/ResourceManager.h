@@ -22,6 +22,8 @@ private:
     ResourceManager(const ResourceManager&) = delete;
     ResourceManager& operator=(const ResourceManager&) = delete;
 
+    double m_reload_time;
+
     // Separate maps for different resource types
     std::unordered_map<std::string, std::unique_ptr<Texture2D>> m_textures_2d;
     std::unordered_map<std::string, std::unique_ptr<TextureCubemap>> m_cubemaps;
@@ -35,12 +37,13 @@ public:
     static void Init();
     static void Shutdown();
     static ResourceManager& Get();
+
+    void ReloadChangedShaders(double delta_time);
     
     // Returns non-owning pointers - ResourceManager retains ownership
     Texture2D* GetTexture2D(const std::string& file_path, bool is_flipped = true);
     TextureCubemap* GetCubemap(const std::unordered_map<CubeSide, std::string>& side_source);
-    Shader* GetShader(const std::string& vertex_path, const std::string& fragment_path);
-    Shader* GetShader(const std::string& vertex_path, const std::string& fragment_path, const std::string& geometry_path);
+    Shader* GetShader(const std::string& vertex_path, const std::string& fragment_path, const std::string& geometry_path = {});
 
     Material* CreateMaterial(const std::string& name, const std::string& vertex_path, const std::string& fragment_path, const std::string& geometry_path = "");
     Material* GetMaterial(const std::string& name);
@@ -52,7 +55,7 @@ public:
 
     // Manual resource removal
     void RemoveTexture2D(const std::string& file_path);
-    void RemoveShader(const std::string& vertex_path, const std::string& fragment_path);
+    void RemoveShader(const std::string& vertex_path, const std::string& fragment_path, const std::string& geometry_path = {});
 
     // Resource statistics
     size_t GetTextureCount() const { return m_textures_2d.size() + m_cubemaps.size(); }

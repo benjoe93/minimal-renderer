@@ -103,6 +103,9 @@ int main()
         // render
         renderer.Tick(glfwGetTime());
 
+        // hot-reload shaders
+        ResourceManager::Get().ReloadChangedShaders(renderer.GetDeltaTime());
+
         editor_ui.BeginFrame();
         editor_ui.Render(); // Menu bar and docking
 
