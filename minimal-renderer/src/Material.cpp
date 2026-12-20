@@ -7,6 +7,8 @@
 #define GLM_ENABLE_EXPERIMENTAL
 #include "glm/gtx/string_cast.hpp"
 
+constexpr Log::Group k_log_material{"Material"};
+
 Material::Material(const std::string& vertex_path, const std::string& fragment_path, const std::string& geometry_path)
 {
     if (geometry_path.empty()) {

@@ -5,7 +5,10 @@
 #include "RenderTarget.h"
 #include "RenderBuffer.h"
 #include "ResourceManager.h"
+#include "Log.h"
 #include "vendor/imgui/imgui.h"
+
+constexpr Log::Group k_log_viewport{"Viewport"};
 
 Viewport::Viewport(int id)
     : m_id(id)
@@ -26,7 +29,7 @@ Viewport::Viewport(int id)
     m_framebuffer->AttachRenderBuffer(AttachmentTarget::DEPTH_STENCIL, m_render_buffer);
 
     if (!m_framebuffer->IsComplete()) {
-        std::cout << "Framebuffer incomplete after creation!\n";
+        Log::Add(Log::Level::ERROR, k_log_viewport, "Framebuffer incomplete after creation!");
     }
 }
 

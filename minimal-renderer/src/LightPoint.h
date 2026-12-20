@@ -8,13 +8,13 @@ class Material;
 class PointLight : public Light
 {
 private:
-    static constexpr float DEFAULT_CONSTANT = 1.0f;
-    static constexpr float DEFAULT_LINEAR = 0.09f;
-    static constexpr float DEFAULT_QUADRATIC = 0.032f;
+    static constexpr float k_default_constant = 1.0f;
+    static constexpr float k_default_linear = 0.09f;
+    static constexpr float k_default_quadratic = 0.032f;
 
-    float m_constant = DEFAULT_CONSTANT;
-    float m_linear = DEFAULT_LINEAR;
-    float m_quadratic = DEFAULT_QUADRATIC;
+    float m_constant = k_default_constant;
+    float m_linear = k_default_linear;
+    float m_quadratic = k_default_quadratic;
 
 public:
     PointLight(const glm::vec3& position, const glm::vec3& ambient, const glm::vec3& diffuse, const glm::vec3& specular);

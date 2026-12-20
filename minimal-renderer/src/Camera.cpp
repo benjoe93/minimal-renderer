@@ -97,7 +97,7 @@ void Camera::UpdateRotation()
 }
 
 void Camera::Reset() {
-    m_fov = DEFAULT_FOV;
+    m_fov = k_default_fov;
     m_cam_position = {0.0f, 0.0f, 3.0f};
     m_cam_direction = {0.0f, 0.0f, -1.0f};
     m_cam_up = {0.0f, 1.0f, 0.0f};

@@ -1,7 +1,7 @@
 #include "Renderer.h"
 #include "RenderTarget.h"
 
-
+constexpr Log::Group k_log_render_target{"RenderTarget"};
 
 RenderTarget::RenderTarget(GLuint width, GLuint height, GLuint nr_channels)
     : Texture(width, height, nr_channels)

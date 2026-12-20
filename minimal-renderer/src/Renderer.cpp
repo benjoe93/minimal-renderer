@@ -5,17 +5,20 @@
 #include "Shader.h"
 
 #include "Renderer.h"
+#include "Log.h"
+
+constexpr Log::Group k_log_renderer{"Renderer"};
 
 Renderer::Renderer() {
     // Set default state
     ResetState();
     // Log OpenGL stats
 #ifndef NDEBUG
-    std::cout << "OpenGL Version: \t" << glGetString(GL_VERSION) << std::endl;
-    std::cout << "GLSL Version: \t\t" << glGetString(GL_SHADING_LANGUAGE_VERSION) << std::endl;
-    std::cout << "OpenGL Driver Vendor: \t" << glGetString(GL_VENDOR) << std::endl;
-    std::cout << "OpenGL Renderer: \t" << glGetString(GL_RENDERER) << std::endl;
-    std::cout << "Max vertex attribs: \t" << GetMaxVertexAttribs() << std::endl << std::endl;
+    Log::Add(Log::Level::INFO, k_log_renderer, "OpenGL Version: {}", reinterpret_cast<const char *>(glGetString(GL_VERSION)));
+    Log::Add(Log::Level::INFO, k_log_renderer, "GLSL Version: {}", reinterpret_cast<const char *>(glGetString(GL_SHADING_LANGUAGE_VERSION)));
+    Log::Add(Log::Level::INFO, k_log_renderer, "OpenGL Driver Vendor: {}", reinterpret_cast<const char *>(glGetString(GL_VENDOR)));
+    Log::Add(Log::Level::INFO, k_log_renderer, "OpenGL Renderer: {}", reinterpret_cast<const char *>(glGetString(GL_RENDERER)));
+    Log::Add(Log::Level::INFO, k_log_renderer, "Max vertex attribs: {}", GetMaxVertexAttribs());
 #endif
 }
 

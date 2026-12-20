@@ -1,11 +1,14 @@
 #pragma once
 #include <string>
+#include "Log.h"
 
 class Renderer;
 
 class Scene
 {
 protected:
+    static constexpr Log::Group k_log_group{"Scene"}; // shared by all scenes
+
     std::string m_name;
 
 public:

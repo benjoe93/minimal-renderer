@@ -7,12 +7,14 @@
 #include "ResourceManager.h"
 
 #include "Model.h"
+#include "Log.h"
 
 #include <ranges>
 
 #define  DEFAULT_VERT_PATH "resources/shaders/02_LoadingMesh/object.vert"
 #define  DEFAULT_FRAG_PATH "resources/shaders/02_LoadingMesh/object.frag"
 
+constexpr Log::Group k_log_model{"Model"};
 
 void Model::LoadModel(const std::string& path)
 {
@@ -28,7 +30,7 @@ void Model::LoadModel(const std::string& path)
 
     if (!scene || scene->mFlags & AI_SCENE_FLAGS_INCOMPLETE || !scene->mRootNode)
     {
-        std::cout << "ERROR::ASSIMP::" << importer.GetErrorString() << std::endl;
+        Log::Add(Log::Level::ERROR, k_log_model, "ASSIMP::{}", importer.GetErrorString());
         return;
     }
 
@@ -130,8 +132,7 @@ void Model::LoadMaterialTextures(Material* material, const aiMaterial* ai_materi
         std::string texture_path = current_path.C_Str();  // Move this outside the ifdef
 
 #ifndef NDEBUG
-        std::cout << current_path.C_Str() << std::endl;
-        std::cout << texture_path << std::endl;
+        Log::Add(Log::Level::DEBUG, k_log_model, "Texture path: {}", texture_path);
 #endif
 
         if (texture_path.empty())
@@ -234,13 +235,13 @@ void Model::UpdateModelMatrix()
     m_model_matrix = glm::mat4(1.0f);
     m_model_matrix = glm::translate(m_model_matrix, m_transform.Location);
 
-    constexpr glm::vec3 X_AXIS(1.0f, 0.0f, 0.0f);
-    constexpr glm::vec3 Y_AXIS(0.0f, 1.0f, 0.0f);
-    constexpr glm::vec3 Z_AXIS(0.0f, 0.0f, 1.0f);
+    constexpr glm::vec3 k_x_axis(1.0f, 0.0f, 0.0f);
+    constexpr glm::vec3 k_y_axis(0.0f, 1.0f, 0.0f);
+    constexpr glm::vec3 k_z_axis(0.0f, 0.0f, 1.0f);
 
-    m_model_matrix = glm::rotate(m_model_matrix, glm::radians(m_transform.Rotation.x), X_AXIS);
-    m_model_matrix = glm::rotate(m_model_matrix, glm::radians(m_transform.Rotation.y), Y_AXIS);
-    m_model_matrix = glm::rotate(m_model_matrix, glm::radians(m_transform.Rotation.z), Z_AXIS);
+    m_model_matrix = glm::rotate(m_model_matrix, glm::radians(m_transform.Rotation.x), k_x_axis);
+    m_model_matrix = glm::rotate(m_model_matrix, glm::radians(m_transform.Rotation.y), k_y_axis);
+    m_model_matrix = glm::rotate(m_model_matrix, glm::radians(m_transform.Rotation.z), k_z_axis);
 
     m_model_matrix = glm::scale(m_model_matrix, m_transform.Scale);
     m_matrix_dirty = false;

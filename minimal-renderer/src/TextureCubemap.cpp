@@ -6,6 +6,9 @@
 
 #include "TextureCubeMap.h"
 #include "Renderer.h"
+#include "Log.h"
+
+constexpr Log::Group k_log_texture{"Texture"};
 
 TextureCubemap::TextureCubemap(const std::unordered_map<CubeSide, std::string>& side_source, bool vertical_flip)
     : Texture(0, 0, 0), m_textures_paths(side_source), m_vertical_flip(vertical_flip)
@@ -44,7 +47,7 @@ void TextureCubemap::LoadTextureForSide(CubeSide side, CubePosition position)
 {
     const auto it = m_textures_paths.find(side);
     if (it == m_textures_paths.end()) {
-        std::cerr << "Warning: No texture path for cube side " << static_cast<int>(side) << '\n';
+        Log::Add(Log::Level::WARNING, k_log_texture, "No texture path for cube side {}", static_cast<int>(side));
         return;
     }
 
@@ -54,12 +57,12 @@ void TextureCubemap::LoadTextureForSide(CubeSide side, CubePosition position)
     unsigned char* data = stbi_load(it->second.c_str(), &width, &height, &nr_channels, 0);
 
     if (!data) {
-        std::cerr << "Failed to load cubemap texture: " << it->second << '\n';
+        Log::Add(Log::Level::ERROR, k_log_texture, "Failed to load cubemap texture: {}", it->second);
         return;
     }
 
     if (width <= 0 || height <= 0) {
-        std::cerr << "Invalid cubemap texture dimensions: " << it->second << '\n';
+        Log::Add(Log::Level::ERROR, k_log_texture, "Invalid cubemap texture dimensions: {}", it->second);
         stbi_image_free(data);
         return;
     }

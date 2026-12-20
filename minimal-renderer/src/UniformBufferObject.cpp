@@ -1,5 +1,8 @@
 #include "UniformBufferObject.h"
 #include "Renderer.h"
+#include "Log.h"
+
+constexpr Log::Group k_log_uniform_buffer{"UniformBuffer"};
 
 UniformBufferObj::UniformBufferObj(GLsizeiptr size)
     : m_renderer_id(0), m_size(size)
@@ -65,7 +68,7 @@ void UniformBufferObj::StoreData(GLintptr offset, GLsizeiptr size, const void* d
 {
     if (offset + size > m_size)
     {
-        std::cerr << "Warning: StoreData would exceed buffer bounds!\n";
+        Log::Add(Log::Level::WARNING, k_log_uniform_buffer, "StoreData would exceed buffer bounds!");
         return;
     }
 

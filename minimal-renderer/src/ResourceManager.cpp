@@ -11,6 +11,8 @@
 #include "RenderTarget.h"
 #include "RenderBuffer.h"
 
+constexpr Log::Group k_log_resource_manager{"ResourceManager"};
+
 static ResourceManager* s_instance = nullptr;
 
 void ResourceManager::Init() {

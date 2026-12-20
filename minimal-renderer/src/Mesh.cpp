@@ -2,6 +2,8 @@
 
 #include "Mesh.h"
 
+constexpr Log::Group k_log_mesh{"Mesh"};
+
 Mesh::Mesh(std::vector<Vertex> vertices, std::vector<GLuint> indices)
 {
     m_va = std::make_unique<VertexArray>();

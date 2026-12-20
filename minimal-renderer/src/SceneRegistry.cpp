@@ -1,9 +1,11 @@
 #include "SceneRegistry.h"
+#include "Log.h"
 
 #include <iostream>
 #include <ostream>
 #include <ranges>
 
+constexpr Log::Group k_log_scene_registry{"SceneRegistry"};
 
 SceneRegistry& SceneRegistry::Get() {
     static SceneRegistry s_instance;
@@ -26,7 +28,7 @@ std::vector<std::string> SceneRegistry::GetSceneNames() const {
     scene_names.reserve(m_scenes.size());
 
     if (m_scenes.empty()) {
-        std::cout << "No scenes found in registry\n";
+        Log::Add(Log::Level::WARNING, k_log_scene_registry, "No scenes found in registry");
         return scene_names;
     }
 

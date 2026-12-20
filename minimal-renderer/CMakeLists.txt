@@ -110,8 +110,13 @@ target_link_libraries(${PROJECT_NAME} PRIVATE
     assimp-vc143-mt # Assimp (exact name from your VS project)
 )
 
+set(SAVED_DIR "${CMAKE_CURRENT_SOURCE_DIR}/saved")
+file(MAKE_DIRECTORY "${SAVED_DIR}")
+file(MAKE_DIRECTORY "${SAVED_DIR}/logs")
+
 target_compile_definitions(${PROJECT_NAME} PRIVATE
     RESOURCE_DIR="${CMAKE_CURRENT_SOURCE_DIR}/resources"
+    SAVED_DIR="${SAVED_DIR}"
 )
 
 # Platform-specific settings

@@ -19,7 +19,7 @@
 #include "ResourceManager.h"
 #include "SceneRegistry.h"
 
-constexpr float vertices[] = {
+constexpr float k_vertices[] = {
     // Positions            // Normal               // uv
     // Front face (z = -0.5)
     -0.5f, -0.5f, -0.5f,     0.0f,  0.0f, -1.0f,    0.0f, 0.0f,
@@ -64,7 +64,7 @@ constexpr float vertices[] = {
      -0.5f,  0.5f,  0.5f,    0.0f,  1.0f,  0.0f,    0.0f, 0.0f,
      -0.5f,  0.5f, -0.5f,    0.0f,  1.0f,  0.0f,    0.0f, 1.0f
 };
-constexpr unsigned int indices[] = {
+constexpr unsigned int k_indices[] = {
     // Front face
      2,  1,  0,
      5,  4,  3,
@@ -84,10 +84,10 @@ constexpr unsigned int indices[] = {
       32, 31, 30,
       35, 34, 33
 };
-constexpr size_t element_size = 36;
-constexpr size_t buffer_size = element_size * 8 * sizeof(float);
+constexpr size_t k_element_size = 36;
+constexpr size_t k_buffer_size = k_element_size * 8 * sizeof(float);
 
-constexpr glm::vec3 cube_positions[] = {
+constexpr glm::vec3 k_cube_positions[] = {
     glm::vec3(0.0f,  0.0f,  0.0f),
     glm::vec3(2.0f,  5.0f, -15.0f),
     glm::vec3(-1.5f, -2.2f, -2.5f),
@@ -99,13 +99,13 @@ constexpr glm::vec3 cube_positions[] = {
     glm::vec3(1.5f,  0.2f, -1.5f),
     glm::vec3(-1.3f,  1.0f, -1.5f)
 };
-constexpr glm::vec3 point_light_pos[] = {
+constexpr glm::vec3 k_point_light_pos[] = {
     glm::vec3(0.7f,  0.2f,  2.0f),
     glm::vec3(2.3f, -3.3f, -4.0f),
     glm::vec3(-4.0f,  2.0f, -12.0f),
     glm::vec3(0.0f,  0.0f, -3.0f)
 };
-constexpr glm::vec3 point_light_col[] = {
+constexpr glm::vec3 k_point_light_col[] = {
     glm::vec3(1.0f, 0.0f, 0.0f),
     glm::vec3(0.0f, 1.0f, 0.0f),
     glm::vec3(0.0f, 0.0f, 1.0f),
@@ -122,8 +122,8 @@ SceneMultipleLights::SceneMultipleLights()
 
     for (int ptl_id = 0; ptl_id < 4; ptl_id++)
     {
-        glm::vec3 color = point_light_col[ptl_id];
-        glm::vec3 position = point_light_pos[ptl_id];
+        glm::vec3 color = k_point_light_col[ptl_id];
+        glm::vec3 position = k_point_light_pos[ptl_id];
 
         point_lights.push_back(std::make_unique<PointLight>(position, color * 0.2f , color, color));
         ptl_data.push_back(LightData({ position[0], position[1], position[2] }, { color[0], color[1], color[2] }));
@@ -135,9 +135,9 @@ SceneMultipleLights::SceneMultipleLights()
     object_va = std::make_unique<VertexArray>();
     object_va->Bind();
 
-    object_vb = std::make_unique<VertexBuffer>(vertices, buffer_size);
+    object_vb = std::make_unique<VertexBuffer>(k_vertices, k_buffer_size);
     object_vb->Bind();
-    object_ib = std::make_unique<IndexBuffer>(indices, element_size);
+    object_ib = std::make_unique<IndexBuffer>(k_indices, k_element_size);
     object_ib->Bind();
 
     object_va->SetLayout(*object_vb, 0, 3, GL_FLOAT, GL_FALSE, 8 * sizeof(float), nullptr);
@@ -194,7 +194,7 @@ void SceneMultipleLights::OnUpdate(double delta_time)
     for (int obj_id = 0; obj_id < 10; obj_id++)
     {
         model = glm::mat4(1.0f);
-        model = glm::translate(model, cube_positions[obj_id]);
+        model = glm::translate(model, k_cube_positions[obj_id]);
         float angle = 20.0f * obj_id;
         model = glm::rotate(model, glm::radians(angle), glm::vec3(1.0f, 0.3f, 0.5f));
 

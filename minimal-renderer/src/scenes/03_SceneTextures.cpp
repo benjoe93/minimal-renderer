@@ -4,6 +4,7 @@
 #include "03_SceneTextures.h"
 
 #include "SceneRegistry.h"
+#include "Log.h"
 #include "Shader.h"
 
 
@@ -42,7 +43,7 @@ SceneTextures::SceneTextures()
     }
     else
     {
-        std::cout << "Failed to load texture" << std::endl;
+        Log::Add(Log::Level::ERROR, k_log_group, "Failed to load texture");
     }
     stbi_image_free(data);
     // texture2
@@ -62,7 +63,7 @@ SceneTextures::SceneTextures()
     }
     else
     {
-        std::cout << "Failed to load texture" << std::endl;
+        Log::Add(Log::Level::ERROR, k_log_group, "Failed to load texture");
     }
     stbi_image_free(data);
 

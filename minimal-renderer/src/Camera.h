@@ -4,13 +4,13 @@
 class Camera
 {
 private:
-    static constexpr float DEFAULT_SPEED = 2.5f;
-    static constexpr float DEFAULT_FOV = 45.0f;
+    static constexpr float k_default_speed = 2.5f;
+    static constexpr float k_default_fov = 45.0f;
 
     unsigned int m_renderer_id;
 
-    float m_cam_speed = DEFAULT_SPEED;
-    float m_fov = DEFAULT_FOV;
+    float m_cam_speed = k_default_speed;
+    float m_fov = k_default_fov;
     float m_pitch = 0.0f, m_yaw = -90.0f, m_roll = 0.0f;
     glm::vec3 m_cam_position{}, m_cam_direction{}, m_cam_up{};
 

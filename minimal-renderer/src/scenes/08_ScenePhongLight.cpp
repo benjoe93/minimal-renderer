@@ -17,7 +17,7 @@
 #include "SceneRegistry.h"
 
 
-constexpr float vertices[] = {
+constexpr float k_vertices[] = {
     // Positions            Normal
     // Front face (z = -0.5)
     -0.5f, -0.5f, -0.5f,     0.0f,  0.0f, -1.0f,
@@ -62,7 +62,7 @@ constexpr float vertices[] = {
      -0.5f,  0.5f,  0.5f,     0.0f,  1.0f,  0.0f,
      -0.5f,  0.5f, -0.5f,     0.0f,  1.0f,  0.0f
 };
-constexpr unsigned int indices[] = {
+constexpr unsigned int k_indices[] = {
     // Front face
      2,  1,  0,
      5,  4,  3,
@@ -82,8 +82,8 @@ constexpr unsigned int indices[] = {
       32, 31, 30,
       35, 34, 33
 };
-constexpr size_t element_size = 36;
-constexpr size_t buffer_size = element_size * 6 * sizeof(float);
+constexpr size_t k_element_size = 36;
+constexpr size_t k_buffer_size = k_element_size * 6 * sizeof(float);
 
 ScenePhongLight::ScenePhongLight()
     : Scene(StaticName())
@@ -92,9 +92,9 @@ ScenePhongLight::ScenePhongLight()
     object_va = std::make_unique<VertexArray>();
     object_va->Bind();
 
-    object_vb = std::make_unique<VertexBuffer>(vertices, buffer_size);
+    object_vb = std::make_unique<VertexBuffer>(k_vertices, k_buffer_size);
     object_vb->Bind();
-    object_ib = std::make_unique<IndexBuffer>(indices, element_size);
+    object_ib = std::make_unique<IndexBuffer>(k_indices, k_element_size);
     object_ib->Bind();
 
     object_va->SetLayout(*object_vb, 0, 3, GL_FLOAT, GL_FALSE, 6 * sizeof(float), (void*)0);
@@ -113,9 +113,9 @@ ScenePhongLight::ScenePhongLight()
     light_va = std::make_unique<VertexArray>();
     light_va->Bind();
 
-    light_vb = std::make_unique<VertexBuffer>(vertices, buffer_size);
+    light_vb = std::make_unique<VertexBuffer>(k_vertices, k_buffer_size);
     light_vb->Bind();
-    light_ib = std::make_unique<IndexBuffer>(indices, element_size);
+    light_ib = std::make_unique<IndexBuffer>(k_indices, k_element_size);
     light_ib->Bind();
 
     light_va->SetLayout(*light_vb, 0, 3, GL_FLOAT, GL_FALSE, 6 * sizeof(float), (void*)0);

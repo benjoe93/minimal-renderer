@@ -15,7 +15,7 @@
 #include "SceneRegistry.h"
 
 
-constexpr float vertices[] = {
+constexpr float k_vertices[] = {
     // positions            // uvs        // colors
     -0.5f, -0.5f, -0.5f,    0.0f, 0.0f,   1.0f, 0.0f, 0.0f,
      0.5f, -0.5f, -0.5f,    1.0f, 0.0f,   1.0f, 0.0f, 0.0f,
@@ -59,7 +59,7 @@ constexpr float vertices[] = {
     -0.5f,  0.5f,  0.5f,    0.0f, 0.0f,   1.0f, 0.0f, 0.0f,
     -0.5f,  0.5f, -0.5f,    0.0f, 1.0f,   1.0f, 0.0f, 0.0f
 };
-constexpr unsigned int indices[] = {
+constexpr unsigned int k_indices[] = {
      2,  1,  0, // back
      5,  4,  3,
      6,  7,  8, // front
@@ -73,7 +73,7 @@ constexpr unsigned int indices[] = {
     32, 31, 30, // top
     35, 34, 33
 };
-constexpr glm::vec3 cube_positions[] = {
+constexpr glm::vec3 k_cube_positions[] = {
     glm::vec3(0.0f,  0.0f,  0.0f),
     glm::vec3(2.0f,  5.0f, -15.0f),
     glm::vec3(-1.5f, -2.2f, -2.5f),
@@ -105,9 +105,9 @@ SceneCubeMultiple::SceneCubeMultiple()
     va->Bind();
 
     unsigned int size = 36 * 8 * sizeof(float);
-    vb = std::make_unique<VertexBuffer>(vertices, size);
+    vb = std::make_unique<VertexBuffer>(k_vertices, size);
     vb->Bind();
-    ib = std::make_unique<IndexBuffer>(indices, 36);
+    ib = std::make_unique<IndexBuffer>(k_indices, 36);
 
     va->SetLayout(*vb, 0, 3, GL_FLOAT, GL_FALSE, 8 * sizeof(float), nullptr);                                // vertex position
     va->SetLayout(*vb, 1, 2, GL_FLOAT, GL_FALSE, 8 * sizeof(float), reinterpret_cast<void *>(3 * sizeof(float)));  // uv coords
@@ -130,7 +130,7 @@ void SceneCubeMultiple::OnRender()
     for (unsigned char i = 0; i < 10; i++)
     {
         auto model = glm::mat4(1.0f);
-        model = glm::translate(model, cube_positions[i]);
+        model = glm::translate(model, k_cube_positions[i]);
         // set rotation
         const float rotation = i * 20.0f;
         model = glm::rotate(model, glm::radians(rotation), glm::vec3(1.0f, 0.3f, 0.5f));

@@ -8,16 +8,19 @@
 #include "Renderer.h"
 #include "Camera.h"
 #include "EditorUI.h"
+#include "Log.h"
 #include "ResourceManager.h"
 #include "SceneRegistry.h"
 #include "Viewport.h"
 
+constexpr Log::Group k_log_application{"Application"};
+
 #define WINDOW_TITLE "LearnOpenGL"
 
-constexpr int WINDOW_WIDTH = 1280;
-constexpr int WINDOW_HEIGHT = 720;
-constexpr float MOUSE_SENSITIVITY = 0.1f;
-constexpr float SCROLL_SPEED_FACTOR = 5.0f;
+constexpr int k_window_width = 1280;
+constexpr int k_window_height = 720;
+constexpr float k_mouse_sensitivity = 0.1f;
+constexpr float k_scroll_speed_factor = 5.0f;
 
 /* glfw: whenever the window size changed(by OS or user resize) this callback function executes */
 void FramebufferSizeCallback(GLFWwindow* window, int width, int height);
@@ -39,7 +42,7 @@ int main()
     // Capture the launch directory BEFORE the chdir below, so imgui.ini stays next to the exe/launch dir
     // instead of ending up in the source tree. Must be static: ImGui's IniFilename stores only the raw
     // const char* (no copy), so the string has to outlive ImGui.
-    static const std::string ini_path = (std::filesystem::current_path() / "imgui.ini").string();
+    static const std::string k_ini_path = (std::filesystem::current_path() / "imgui.ini").string();
 
     // Make relative resource paths (e.g. "resources/shaders/...") resolve regardless of where the exe is launched
     // from. RESOURCE_DIR is a compile-time define pointing at the resources folder; its parent is the project root.
@@ -54,10 +57,10 @@ int main()
     glfwWindowHint(GLFW_OPENGL_DEBUG_CONTEXT, true);
 
     // GLFW: create a window and its OpenGL context
-    GLFWwindow* window = glfwCreateWindow(WINDOW_WIDTH, WINDOW_HEIGHT, WINDOW_TITLE, nullptr, nullptr);
+    GLFWwindow* window = glfwCreateWindow(k_window_width, k_window_height, WINDOW_TITLE, nullptr, nullptr);
     if (!window)
     {
-        std::cout << "Failed to create GLFW window" << std::endl;
+        Log::Add(Log::Level::ERROR, k_log_application, "Failed to create GLFW window");
         glfwTerminate();
         return -1;
     }
@@ -71,7 +74,7 @@ int main()
     // GLAD: load all OpenGL function pointers
     if (!gladLoadGLLoader(reinterpret_cast<GLADloadproc>(glfwGetProcAddress)))
     {
-        std::cout << "Failed to initialize GLAD" << std::endl;
+        Log::Add(Log::Level::ERROR, k_log_application, "Failed to initialize GLAD");
         return -1;
     }
 
@@ -79,14 +82,14 @@ int main()
 
     EditorUI editor_ui;
     editor_ui.Init(window);
-    ImGui::GetIO().IniFilename = ini_path.c_str();
+    ImGui::GetIO().IniFilename = k_ini_path.c_str();
     Viewport viewport;
     AppState::Get().SetViewport(&viewport);
 
     #ifndef NDEBUG
     // Test scene registration
     auto scene_names = SceneRegistry::Get().GetSceneNames();
-    std::cout << "Registered scenes: " << scene_names.size() << std::endl;
+    Log::Add(Log::Level::INFO, k_log_application, "Registered scenes: {}", scene_names.size());
     #endif
 
     Camera cam(0, glm::vec3(0.0f, 0.0f, 3.0f));
@@ -135,6 +138,7 @@ int main()
         }
 
         viewport.RenderImGuiWindow();
+        Log::Draw();
         editor_ui.EndFrame();
 
         glfwSwapBuffers(window);
@@ -233,8 +237,8 @@ void MouseCallback(GLFWwindow* window, double xpos, double ypos)
 
     const float last_x = AppState::Get().GetCursorLastPosition().x;
     const float last_y = AppState::Get().GetCursorLastPosition().y;
-    const float x_offset = (static_cast<float>(xpos) - last_x) * MOUSE_SENSITIVITY;
-    const float y_offset = (static_cast<float>(ypos) - last_y) * MOUSE_SENSITIVITY;
+    const float x_offset = (static_cast<float>(xpos) - last_x) * k_mouse_sensitivity;
+    const float y_offset = (static_cast<float>(ypos) - last_y) * k_mouse_sensitivity;
 
     AppState::Get().SetCursorLastPosition(static_cast<int>(xpos), static_cast<int>(ypos));
 
@@ -246,5 +250,5 @@ void MouseCallback(GLFWwindow* window, double xpos, double ypos)
 void ScrollCallback(GLFWwindow* window, double x_offset, double y_offset)
 {
     Camera& cam = AppState::Get().GetActiveCamera();
-    cam.SetSpeed(std::clamp(cam.GetSpeed() + static_cast<float>(y_offset) / SCROLL_SPEED_FACTOR, 0.1f, 10.0f));
+    cam.SetSpeed(std::clamp(cam.GetSpeed() + static_cast<float>(y_offset) / k_scroll_speed_factor, 0.1f, 10.0f));
 }

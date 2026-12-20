@@ -6,6 +6,10 @@
 
 #include "Shader.h"
 
+#include "Log.h"
+
+constexpr Log::Group k_log_shader{"Shader"};
+
 namespace {
     const char *StageName(ShaderType shader_type) {
         switch (shader_type) {
@@ -33,7 +37,7 @@ Shader::~Shader() {
 bool Shader::Reload() {
     const GLuint shader_id = BuildShader();
     if (shader_id == 0) {
-        std::cout << "ERROR::SHADER::RELOAD_FAILED" << std::endl;
+        Log::Add(Log::Level::ERROR, k_log_shader, "SHADER::RELOAD_FAILED");
         return false;
     }
     GLCall(glDeleteProgram(m_renderer_id));
@@ -82,7 +86,7 @@ bool Shader::GetUniformLocation(const std::string &name, int &location) const {
     m_uniform_cache[name] = location;
 
     if (location == -1) {
-        std::cout << "Warning: Uniform '" << name << "' doesn't exist!\n";
+        Log::Add(Log::Level::WARNING, k_log_shader, "Uniform '{}' doesn't exist!", name);
         return false;
     }
 
@@ -126,9 +130,10 @@ void Shader::SetUniform(const std::string &name, const glm::mat4 &value) {
 }
 
 void Shader::PrintShaderFiles() const {
-    std::cout << "Shader ID: " << m_renderer_id << std::endl;
-    std::cout << "Vert: " << m_vertex_path << std::endl;
-    std::cout << "Frag: " << m_fragment_path << std::endl << std::endl;
+    Log::Add(Log::Level::DEBUG, k_log_shader, "Shader ID: {}", m_renderer_id);
+    Log::Add(Log::Level::DEBUG, k_log_shader, "Vert path: {}", m_vertex_path);
+    Log::Add(Log::Level::DEBUG, k_log_shader, "Frag path: {}", m_fragment_path);
+    Log::Add(Log::Level::DEBUG, k_log_shader, "Geo path: {}", m_geometry_path);
 }
 
 void Shader::BindUniformBuffer(const std::string &block_name, UniformBufferObj *buffer) {
@@ -136,7 +141,7 @@ void Shader::BindUniformBuffer(const std::string &block_name, UniformBufferObj *
     if (m_renderer_id != 0) {
         const GLuint block_index = GetUniformBlockIndex(block_name);
         if (block_index == GL_INVALID_INDEX) {
-            std::cout << "Warning: Uniform block '" << block_name << "' does not exist!\n";
+            Log::Add(Log::Level::WARNING, k_log_shader, "Uniform block '{}' doesn't exist!", block_name);
             return;
         }
         // Connect shader block to binding point
@@ -148,7 +153,8 @@ void Shader::BindUniformBuffer(const std::string &block_name, UniformBufferObj *
 }
 
 GLuint Shader::GetUniformBlockIndex(const std::string &block_name) const {
-    GLCall(GLuint idx = glGetUniformBlockIndex(m_renderer_id, block_name.c_str()));
+    GLuint idx;
+    GLCall(idx = glGetUniformBlockIndex(m_renderer_id, block_name.c_str()));
     return idx;
 }
 
@@ -183,7 +189,7 @@ GLuint Shader::BuildShader() {
         if (!success) {
             char info_log[512];
             GLCall(glGetProgramInfoLog(program_id, 512, nullptr, info_log));
-            std::cout << "ERROR::SHADER::PROGRAM::LINKING_FAILED\n" << info_log << std::endl;
+            Log::Add(Log::Level::ERROR, k_log_shader, "SHADER::PROGRAM::LINKING_FAILED\n{}", info_log);
             GLCall(glDeleteProgram(program_id));
             program_id = 0;
         }
@@ -207,7 +213,7 @@ std::string Shader::LoadShaderCode(const std::string &file_path) {
         shader_stream << shader_file.rdbuf(); // read files' buffer contents into streams
         return shader_stream.str(); // convert stream into string
     } catch (const std::ifstream::failure &e) {
-        std::cout << "ERROR::SHADER::FILE_NOT_SUCCESSFULLY_READ: " << file_path << '\n' << e.what() << std::endl;
+        Log::Add(Log::Level::ERROR, k_log_shader, "SHADER::FILE_NOT_SUCCESSFULLY_READ: {}\n{}", file_path, e.what());
         return "";
     }
 }
@@ -223,7 +229,7 @@ bool Shader::CompileShader(const char *shader_code, ShaderType shader_type, GLui
     if (!success) {
         char info_log[512];
         GLCall(glGetShaderInfoLog(temp, 512, nullptr, info_log));
-        std::cout << "ERROR::SHADER::" << StageName(shader_type) << "::COMPILATION_FAILED\n" << info_log << std::endl;
+        Log::Add(Log::Level::ERROR, k_log_shader, "SHADER::{}::COMPILATION_FAILED\n{}", StageName(shader_type), info_log);
         GLCall(glDeleteShader(temp));
         return false;
     }
@@ -238,7 +244,7 @@ void Shader::ApplyUniformBlockBindings() {
 
         const GLuint block_index = GetUniformBlockIndex(block_name);
         if (block_index == GL_INVALID_INDEX) {
-            std::cout << "Warning: Uniform block '" << block_name << "' does not exist!\n";
+            Log::Add(Log::Level::WARNING, k_log_shader, "Uniform block '{}' doesn't exist!", block_name);
             continue;
         }
         GLCall(glUniformBlockBinding(m_renderer_id, block_index, binding_point));

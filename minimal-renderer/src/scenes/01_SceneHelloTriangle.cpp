@@ -4,6 +4,7 @@
 #include "01_SceneHelloTriangle.h"
 
 #include "SceneRegistry.h"
+#include "Log.h"
 
 
 static float vertices[] = {
@@ -42,7 +43,7 @@ SceneHelloTriangle::SceneHelloTriangle()
     if (!success)
     {
         glGetShaderInfoLog(vertex_shader, 512, nullptr, infoLog);
-        std::cout << "ERROR::SHADER::VERTEX::COMPILATION_FAILED\n" << infoLog << std::endl;
+        Log::Add(Log::Level::ERROR, k_log_group, "SHADER::VERTEX::COMPILATION_FAILED\n{}", infoLog);
     }
 
     // fragment shader
@@ -54,7 +55,7 @@ SceneHelloTriangle::SceneHelloTriangle()
     if (!success)
     {
         glGetShaderInfoLog(fragment_shader, 512, nullptr, infoLog);
-        std::cout << "ERROR::SHADER::FRAGMENT::COMPILATION_FAILED\n" << infoLog << std::endl;
+        Log::Add(Log::Level::ERROR, k_log_group, "SHADER::FRAGMENT::COMPILATION_FAILED\n{}", infoLog);
     }
 
     // link shaders
@@ -66,7 +67,7 @@ SceneHelloTriangle::SceneHelloTriangle()
     glGetProgramiv(shader_program, GL_LINK_STATUS, &success);
     if (!success) {
         glGetProgramInfoLog(shader_program, 512, nullptr, infoLog);
-        std::cout << "ERROR::SHADER::PROGRAM::LINKING_FAILED\n" << infoLog << std::endl;
+        Log::Add(Log::Level::ERROR, k_log_group, "SHADER::PROGRAM::LINKING_FAILED\n{}", infoLog);
     }
     glDeleteShader(vertex_shader);
     glDeleteShader(fragment_shader);

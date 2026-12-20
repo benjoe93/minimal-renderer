@@ -7,6 +7,7 @@
 #include <glm/gtc/matrix_transform.hpp>
 #include <glm/gtc/type_ptr.hpp>
 #include "AppState.h"
+#include "Log.h"
 
 class Camera;
 class Material;
@@ -17,6 +18,8 @@ class Shader;
 
 #pragma region OpenGLErrorHandling
 namespace GLDebug {
+        inline constexpr Log::Group k_log_opengl{"OpenGL"};
+
         inline void ClearError() {
             while (glGetError() != GL_NO_ERROR);
         }
@@ -24,8 +27,7 @@ namespace GLDebug {
         inline bool LogCall(const char* function, const char* file, int line) {
             bool success = true;
             while (GLenum error = glGetError()) {
-                std::cerr << "[OpenGL Error] (0x" << std::hex << error << std::dec
-                          << "): " << function << " " << file << ":" << line << '\n';
+                Log::Add(Log::Level::ERROR, k_log_opengl, "[OpenGL Error] (0x{:x}): {} {}:{}", error, function, file, line);
                 success = false;
             }
             return success;
@@ -35,8 +37,8 @@ namespace GLDebug {
     #ifdef NDEBUG
     #define GLCall(x) x
     #else
-    #define ASSERT(x) if (!(x)) __debugbreak();
-    #define GLCall(x) GLDebug::ClearError(); x; ASSERT(GLDebug::LogCall(#x, __FILE__, __LINE__))
+    #define ASSERT(x) do { if (!(x)) __debugbreak(); } while(0)
+    #define GLCall(x) do { GLDebug::ClearError(); x; ASSERT(GLDebug::LogCall(#x, __FILE__, __LINE__)); } while(0)
     #endif
 #pragma endregion
 

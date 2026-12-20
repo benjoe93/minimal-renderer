@@ -4,7 +4,9 @@
 
 #include "Renderer.h"
 #include "Texture2D.h"
+#include "Log.h"
 
+constexpr Log::Group k_log_texture{"Texture"};
 
 void Texture2D::LoadTexture(bool vertical_flip)
 {
@@ -17,7 +19,7 @@ void Texture2D::LoadTexture(bool vertical_flip)
 
     if (!data)
     {
-        std::cerr << "Failed to load texture: " << m_filepath << '\n';
+        Log::Add(Log::Level::ERROR, k_log_texture, "Failed to load texture: {}", m_filepath);
         GLCall(glDeleteTextures(1, &m_renderer_id));
         m_renderer_id = 0;  // Mark as invalid
         return;
@@ -26,7 +28,7 @@ void Texture2D::LoadTexture(bool vertical_flip)
     // Validate dimensions
     if (width <= 0 || height <= 0)
     {
-        std::cerr << "Invalid texture dimensions for: " << m_filepath << '\n';
+        Log::Add(Log::Level::ERROR, k_log_texture, "Invalid texture dimensions for: {}", m_filepath);
         stbi_image_free(data);
         GLCall(glDeleteTextures(1, &m_renderer_id));
         m_renderer_id = 0;
