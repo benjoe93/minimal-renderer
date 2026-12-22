@@ -37,8 +37,8 @@ void _SceneEmpty::OnUpdate(double delta_time)
     auto box2 = std::make_unique<Model>("resources/models/box.fbx");
     box2->SetLocation({1.5f, 0.0f, 0.0f});
 
-    Material* floor_material = ResourceManager::Get().CreateMaterial("floor_material", OBJ_VERT_PATH, OBJ_FRAG_PATH);
-    Material* box_material = ResourceManager::Get().CreateMaterial("box_material", OBJ_VERT_PATH, OBJ_FRAG_PATH);
+    auto floor_material = std::make_shared<Material>(OBJ_VERT_PATH, OBJ_FRAG_PATH);
+    auto box_material = std::make_shared<Material>(OBJ_VERT_PATH, OBJ_FRAG_PATH);
     floor_material->AddTexture2D("resources/textures/metal.png", "material.diffuse");
     box_material->AddTexture2D("resources/textures/container.jpg", "material.diffuse");
 

@@ -15,12 +15,12 @@ private:
     std::unique_ptr<VertexArray>    object_va;
     std::unique_ptr<VertexBuffer>   object_vb;
     std::unique_ptr<IndexBuffer>    object_ib;
-    Material* object_material;
+    std::shared_ptr<Material> object_material;
 
     std::unique_ptr<VertexArray>    light_va;
     std::unique_ptr<VertexBuffer>   light_vb;
     std::unique_ptr<IndexBuffer>    light_ib;
-    Material* light_material;
+    std::shared_ptr<Material> light_material;
 
     float object_color[3]   = { 1.0f, 0.5f, 0.31f };
     float light_color[3]    = { 1.0f, 1.0f, 1.0f };

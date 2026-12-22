@@ -99,10 +99,8 @@ SceneMaterials::SceneMaterials()
     object_va->SetLayout(*object_vb, 0, 3, GL_FLOAT, GL_FALSE, 6 * sizeof(float), nullptr);
     object_va->SetLayout(*object_vb, 1, 3, GL_FLOAT, GL_FALSE, 6 * sizeof(float), (void*)(3 * sizeof(float)));
 
-    object_material = ResourceManager::Get().GetMaterial("object_material");
-    if (!object_material) {
-        object_material = ResourceManager::Get().CreateMaterial("object_material", "resources/shaders/01_Lighting/01_Materials/object.vert", "resources/shaders/01_Lighting/01_Materials/object.frag");
-    }
+    object_material = std::make_shared<Material>("resources/shaders/01_Lighting/01_Materials/object.vert",
+                                                 "resources/shaders/01_Lighting/01_Materials/object.frag");
 
     object_va->Unbind();
     object_vb->Unbind();
@@ -119,10 +117,8 @@ SceneMaterials::SceneMaterials()
 
     light_va->SetLayout(*light_vb, 0, 3, GL_FLOAT, GL_FALSE, 6 * sizeof(float), (void*)0);
 
-    light_material = ResourceManager::Get().GetMaterial("light_material");
-    if (!light_material) {
-        light_material = ResourceManager::Get().CreateMaterial("light_material", "resources/shaders/01_Lighting/01_Materials/light.vert", "resources/shaders/01_Lighting/01_Materials/light.frag");
-    }
+    light_material = std::make_shared<Material>("resources/shaders/01_Lighting/01_Materials/light.vert",
+                                                "resources/shaders/01_Lighting/01_Materials/light.frag");
 
     light_va->Unbind();
     light_vb->Unbind();
@@ -158,7 +154,7 @@ void SceneMaterials::OnRender()
     object_material->SetUniform("light.diffuse", {light_color[0], light_color[1], light_color[2]});
     object_material->SetUniform("light.specular", {1.0f, 1.0f, 1.0f});
 
-    Renderer::Get().Draw(*object_va, *object_ib, object_material);
+    Renderer::Get().Draw(*object_va, *object_ib, object_material.get());
 
     // light rendering
     auto light_transform = glm::mat4(1.0f);
@@ -168,7 +164,7 @@ void SceneMaterials::OnRender()
     light_material->SetUniform("projection", projection);
     light_material->SetUniform("u_lightColor", {light_color[0], light_color[1], light_color[2]});
 
-    Renderer::Get().Draw(*light_va, *light_ib, light_material);
+    Renderer::Get().Draw(*light_va, *light_ib, light_material.get());
 }
 
 void SceneMaterials::OnImGuiRender()

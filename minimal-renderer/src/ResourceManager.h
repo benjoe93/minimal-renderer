@@ -28,7 +28,6 @@ private:
     std::unordered_map<std::string, std::unique_ptr<Texture2D>> m_textures_2d;
     std::unordered_map<std::string, std::unique_ptr<TextureCubemap>> m_cubemaps;
     std::unordered_map<std::string, std::unique_ptr<Shader>> m_shaders;
-    std::unordered_map<std::string, std::unique_ptr<Material>> m_materials;
     std::unordered_map<std::string, std::unique_ptr<RenderTarget>> m_render_targets;
     std::unordered_map<std::string, std::unique_ptr<RenderBuffer>> m_render_buffers;
     std::unordered_map<std::string, std::unique_ptr<Framebuffer>> m_framebuffers;
@@ -44,10 +43,6 @@ public:
     Texture2D* GetTexture2D(const std::string& file_path, bool is_flipped = true);
     TextureCubemap* GetCubemap(const std::unordered_map<CubeSide, std::string>& side_source);
     Shader* GetShader(const std::string& vertex_path, const std::string& fragment_path, const std::string& geometry_path = {});
-
-    Material* CreateMaterial(const std::string& name, const std::string& vertex_path, const std::string& fragment_path, const std::string& geometry_path = "");
-    Material* GetMaterial(const std::string& name);
-    bool IsValidMaterial(const std::string& name) const;
 
     RenderTarget* GetRenderTarget(const std::string& name, GLuint width, GLuint height, GLuint nr_channels);
     RenderBuffer* GetRenderBuffer(const std::string& name, GLuint width, GLuint height);

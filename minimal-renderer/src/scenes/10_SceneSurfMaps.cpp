@@ -100,12 +100,10 @@ SceneSurfMaps::SceneSurfMaps()
     object_va->SetLayout(*object_vb, 1, 3, GL_FLOAT, GL_FALSE, 8 * sizeof(float), reinterpret_cast<void *>(3 * sizeof(float)));
     object_va->SetLayout(*object_vb, 2, 2, GL_FLOAT, GL_FALSE, 8 * sizeof(float), reinterpret_cast<void *>(6 * sizeof(float)));
 
-    object_material = ResourceManager::Get().GetMaterial("surface_material");
-    if (!object_material) {
-        object_material = ResourceManager::Get().CreateMaterial("surface_material","resources/shaders/01_Lighting/02_SurfaceMaps/object.vert", "resources/shaders/01_Lighting/02_SurfaceMaps/object.frag");
-        object_material->AddTexture2D("resources/textures/container2.png", "material.diffuse", true);
-        object_material->AddTexture2D("resources/textures/container2_specular.png", "material.specular", true);
-    }
+    object_material = std::make_shared<Material>("resources/shaders/01_Lighting/02_SurfaceMaps/object.vert",
+                                                 "resources/shaders/01_Lighting/02_SurfaceMaps/object.frag");
+    object_material->AddTexture2D("resources/textures/container2.png", "material.diffuse", true);
+    object_material->AddTexture2D("resources/textures/container2_specular.png", "material.specular", true);
 
     object_va->Unbind();
     object_vb->Unbind();
@@ -122,10 +120,8 @@ SceneSurfMaps::SceneSurfMaps()
 
     light_va->SetLayout(*light_vb, 0, 3, GL_FLOAT, GL_FALSE, 8 * sizeof(float), nullptr);
 
-    light_material = ResourceManager::Get().GetMaterial("light_mat");
-    if (!light_material) {
-        light_material = ResourceManager::Get().CreateMaterial("light_mat", "resources/shaders/01_Lighting/02_SurfaceMaps/light.vert", "resources/shaders/01_Lighting/02_SurfaceMaps/light.frag");
-    }
+    light_material = std::make_shared<Material>("resources/shaders/01_Lighting/02_SurfaceMaps/light.vert",
+                                                "resources/shaders/01_Lighting/02_SurfaceMaps/light.frag");
 
     light_va->Unbind();
     light_vb->Unbind();
@@ -168,10 +164,10 @@ void SceneSurfMaps::OnUpdate(double delta_time)
 void SceneSurfMaps::OnRender()
 {
     // geometry rendering
-    Renderer::Get().Draw(*object_va, *object_ib, object_material);
+    Renderer::Get().Draw(*object_va, *object_ib, object_material.get());
 
     // light rendering
-    Renderer::Get().Draw(*light_va, *light_ib, light_material);
+    Renderer::Get().Draw(*light_va, *light_ib, light_material.get());
 }
 
 void SceneSurfMaps::OnImGuiRender()

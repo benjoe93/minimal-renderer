@@ -8,6 +8,7 @@ class Texture2D;
 class Shader;
 class VertexArray;
 class VertexBuffer;
+class Material;
 
 class SceneCubeMultiple : public Scene
 {
@@ -16,7 +17,7 @@ private:
     std::unique_ptr<VertexBuffer> vb;
     std::unique_ptr<IndexBuffer> ib;
 
-    Material* material;
+    std::shared_ptr<Material> material;
 
 public:
     SceneCubeMultiple();

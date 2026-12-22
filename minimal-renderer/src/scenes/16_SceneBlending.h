@@ -11,10 +11,10 @@ class IndexBuffer;
 class SceneBlending : public Scene
 {
 private:
-    std::vector<std::unique_ptr<Model>> objects;
-    std::vector<std::unique_ptr<Model>> transparent_objects;
-    std::vector<glm::vec3> window_loc;
-    std::vector<glm::vec3> vegetation_loc;
+    std::vector<std::unique_ptr<Model>> m_objects;
+    std::vector<std::unique_ptr<Model>> m_transparent_objects;
+    std::vector<glm::vec3> m_window_loc;
+    std::vector<glm::vec3> m_vegetation_loc;
 
 public:
     SceneBlending();

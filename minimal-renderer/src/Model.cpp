@@ -67,7 +67,7 @@ std::unique_ptr<Mesh> Model::ProcessMesh(const aiMesh* mesh, const aiScene* scen
     // process vertices
     for (unsigned int i = 0; i < mesh->mNumVertices; i++)
     {
-        Vertex vertex;
+        Vertex vertex{};
         vertex.Position = glm::vec3( mesh->mVertices[i].x, mesh->mVertices[i].y, mesh->mVertices[i].z );
 
         // Normal
@@ -95,29 +95,24 @@ std::unique_ptr<Mesh> Model::ProcessMesh(const aiMesh* mesh, const aiScene* scen
     }
 
     // process material
-    if (mesh->mMaterialIndex >= 0)
-    {
-        uint32_t slot_id = mesh->mMaterialIndex;
-
-        // Get or create material via ResourceManager
-        Material* material = ResourceManager::Get().CreateMaterial("default", DEFAULT_VERT_PATH, DEFAULT_FRAG_PATH);
+    const uint32_t slot_id = mesh->mMaterialIndex;
+    if (!HasMaterialSlot(slot_id)) {
+        auto material = std::make_shared<Material>(DEFAULT_VERT_PATH, DEFAULT_FRAG_PATH);
 
         // load textures
-        aiMaterial* ai_material = scene->mMaterials[mesh->mMaterialIndex];
-        LoadMaterialTextures(material, ai_material, aiTextureType_DIFFUSE, "material.diffuse");
-        LoadMaterialTextures(material, ai_material, aiTextureType_SPECULAR, "material.specular");
+        const aiMaterial* ai_material = scene->mMaterials[slot_id];
+        LoadMaterialTextures(material.get(), ai_material, aiTextureType_DIFFUSE, "material.diffuse");
+        LoadMaterialTextures(material.get(), ai_material, aiTextureType_SPECULAR, "material.specular");
 
         // Assign to slot
-        SetMaterialSlot(slot_id, material);
-
-        // Set slot ID on mesh
-        auto new_mesh = std::make_unique<Mesh>(std::move(vertices), std::move(indices));
-        new_mesh->SetMaterialSlotId(slot_id);
-
-        return new_mesh;
+        SetMaterialSlot(slot_id, std::move(material));
     }
 
-    return std::make_unique<Mesh>(std::move(vertices), std::move(indices));
+    // Set slot ID on mesh
+    auto new_mesh = std::make_unique<Mesh>(std::move(vertices), std::move(indices));
+    new_mesh->SetMaterialSlotId(slot_id);
+
+    return new_mesh;
 }
 
 void Model::LoadMaterialTextures(Material* material, const aiMaterial* ai_material, const aiTextureType type, const std::string& type_name)
@@ -191,15 +186,15 @@ glm::mat4 Model::GetModelMatrix() {
     return m_model_matrix;
 }
 
-void Model::SetMaterialSlot(uint32_t slot_id, Material* material)
+void Model::SetMaterialSlot(uint32_t slot_id, std::shared_ptr<Material> material)
 {
-    m_material_slots[slot_id] = material;
+    m_material_slots[slot_id] = std::move(material);
 }
 
 Material* Model::GetMaterialSlot(uint32_t slot_id) const
 {
     if (const auto it = m_material_slots.find(slot_id); it != m_material_slots.end()) {
-        return it->second;
+        return it->second.get();
     }
     return nullptr;  // Or return default material
 }
@@ -221,7 +216,7 @@ std::vector<Material*> Model::GetAllMaterials() const
 
 
     for (const auto &material: m_material_slots | std::views::values) {
-        materials.push_back(material);
+        materials.push_back(material.get());
     }
 
     return materials;

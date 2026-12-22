@@ -42,17 +42,11 @@ SceneStencilTesting::SceneStencilTesting()
     auto box2 = std::make_unique<Model>("resources/models/box.fbx");
     box2->SetLocation({1.5f, 0.0f, 0.0f});
 
-    auto floor_material = ResourceManager::Get().GetMaterial("floor_material");
-    if (!floor_material) {
-        floor_material = ResourceManager::Get().CreateMaterial("floor_material", OBJ_VERT_PATH, OBJ_FRAG_PATH);
-        floor_material->AddTexture2D("resources/textures/metal.png", "material.diffuse");
-    }
+    auto floor_material = std::make_shared<Material>(OBJ_VERT_PATH, OBJ_FRAG_PATH);
+    floor_material->AddTexture2D("resources/textures/metal.png", "material.diffuse");
 
-    auto box_material = ResourceManager::Get().GetMaterial("box_material");
-    if (!box_material) {
-        box_material = ResourceManager::Get().CreateMaterial("box_material", OBJ_VERT_PATH, OBJ_FRAG_PATH);
-        box_material->AddTexture2D("resources/textures/container.jpg", "material.diffuse");
-    }
+    auto box_material = std::make_shared<Material>(OBJ_VERT_PATH, OBJ_FRAG_PATH);
+    box_material->AddTexture2D("resources/textures/container.jpg", "material.diffuse");
 
     floor->SetMaterialSlot(0, floor_material);
     box1->SetMaterialSlot(0, box_material);
@@ -73,10 +67,7 @@ SceneStencilTesting::SceneStencilTesting()
     outline_objects.push_back(std::move(outline_box1));
     outline_objects.push_back(std::move(outline_box2));
 
-    auto outline_mat = ResourceManager::Get().GetMaterial("outline_mat");
-    if (!outline_mat) {
-        outline_mat = ResourceManager::Get().CreateMaterial("outline_mat", STENCIL_VERT_PATH, STENCIL_FRAG_PATH);
-    }
+    auto outline_mat = std::make_shared<Material>(STENCIL_VERT_PATH, STENCIL_FRAG_PATH);
 
     for (auto& obj : outline_objects) {
         obj->SetMaterialSlot(0, outline_mat);

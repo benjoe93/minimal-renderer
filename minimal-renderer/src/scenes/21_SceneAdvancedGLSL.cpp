@@ -41,13 +41,12 @@ SceneAdvancedGLSL::SceneAdvancedGLSL()
     std::string vert_path = "resources/shaders/03_AdvancedOpenGL/06_Advanced_GLSL/uniform_buffer_obj.vert";
     std::string frag_path = "resources/shaders/03_AdvancedOpenGL/06_Advanced_GLSL/uniform_buffer_obj.frag";
 
-    // Texture2D* metal_tex = ResourceManager::Get().GetTexture2D("resources/textures/metal.png");
-    // Texture2D* marble_tex = ResourceManager::Get().GetTexture2D("resources/textures/container.jpg");
-
-    auto box_material = ResourceManager::Get().GetMaterial("box_material");
-    if (!box_material) {
-        box_material = ResourceManager::Get().CreateMaterial("box_material", vert_path, frag_path);
-    }
+    auto make_material = [&](const glm::vec3 &color) {
+        auto material = std::make_shared<Material>(vert_path, frag_path);
+        material->SetUniform("color", color);
+        material->AddUniformBuffer("matrices", m_uniform_buffer);
+        return material;
+    };
 
 
     // Models
@@ -55,36 +54,15 @@ SceneAdvancedGLSL::SceneAdvancedGLSL()
     auto box1 = new Model(box, Transform(glm::vec3( 0.75f,  0.75f, -1.0f), glm::vec3(0.0f, 0.0f, 0.0f), glm::vec3(1.0f)));
     auto box2 = new Model(box, Transform(glm::vec3(-0.75f, -0.75f, -1.0f), glm::vec3(0.0f, 0.0f, 0.0f), glm::vec3(1.0f)));
     auto box3 = new Model(box, Transform(glm::vec3( 0.75f, -0.75f, -1.0f), glm::vec3(0.0f, 0.0f, 0.0f), glm::vec3(1.0f)));
-    box0->SetMaterialSlot(0, box_material);
-    box1->SetMaterialSlot(0, box_material);
-    box2->SetMaterialSlot(0, box_material);
-    box3->SetMaterialSlot(0, box_material);
+    box0->SetMaterialSlot(0, make_material({1.0f, 0.0f, 0.0f}));
+    box1->SetMaterialSlot(0, make_material({0.0f, 1.0f, 0.0f}));
+    box2->SetMaterialSlot(0, make_material({0.0f, 0.0f, 1.0f}));
+    box3->SetMaterialSlot(0, make_material({1.0f, 1.0f, 0.0f}));
 
     m_objects.push_back(box0);
     m_objects.push_back(box1);
     m_objects.push_back(box2);
     m_objects.push_back(box3);
-
-    // Material uniforms - set different colors for each box
-    for (Material* mat : box0->GetAllMaterials()) {
-        mat->SetUniform("color", glm::vec3(1.0f, 0.0f, 0.0f));
-        mat->AddUniformBuffer("matrices", m_uniform_buffer);
-    }
-
-    for (Material* mat : box1->GetAllMaterials()) {
-        mat->SetUniform("color", glm::vec3(0.0f, 1.0f, 0.0f));
-        mat->AddUniformBuffer("matrices", m_uniform_buffer);
-    }
-
-    for (Material* mat : box2->GetAllMaterials()) {
-        mat->SetUniform("color", glm::vec3(0.0f, 0.0f, 1.0f));
-        mat->AddUniformBuffer("matrices", m_uniform_buffer);
-    }
-
-    for (Material* mat : box3->GetAllMaterials()) {
-        mat->SetUniform("color", glm::vec3(1.0f, 1.0f, 0.0f));
-        mat->AddUniformBuffer("matrices", m_uniform_buffer);
-    }
 }
 
 SceneAdvancedGLSL::~SceneAdvancedGLSL()

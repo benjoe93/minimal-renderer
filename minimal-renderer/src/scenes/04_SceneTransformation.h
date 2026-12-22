@@ -11,7 +11,7 @@ class Material;
 class SceneTransform : public Scene
 {
 private:
-    Material* material;
+    std::shared_ptr<Material> material;
 
     std::unique_ptr<VertexArray>  vao;
     std::unique_ptr<VertexBuffer> vbo;

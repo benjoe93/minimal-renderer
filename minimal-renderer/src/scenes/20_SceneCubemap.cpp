@@ -93,12 +93,9 @@ SceneCubemap::SceneCubemap()
 
     skybox_va->SetLayout(*skybox_vb, 0, 3, GL_FLOAT, GL_FALSE, 3 * sizeof(float), nullptr);
 
-    skybox_material = ResourceManager::Get().GetMaterial("skybox_material");
-    if (!skybox_material) {
-        skybox_material = ResourceManager::Get().CreateMaterial("skybox_material", CUBE_VERT_PATH, CUBE_FRAG_PATH);
-        cubemap = ResourceManager::Get().GetCubemap(textures_faces);
-        skybox_material->AddTexture("cubemap", cubemap);
-    }
+    skybox_material = std::make_shared<Material>(CUBE_VERT_PATH, CUBE_FRAG_PATH);
+    cubemap = ResourceManager::Get().GetCubemap(textures_faces);
+    skybox_material->AddTexture("cubemap", cubemap);
 
     ConstructScene();
 }
@@ -149,7 +146,7 @@ void SceneCubemap::OnRender()
     skybox_material->SetUniform("mvp", MVP);
 
     Renderer::Get().SetDepthFunction(TestingFunc::LEQUAL);
-    Renderer::Get().Draw(*skybox_va, static_cast<int>(skybox_verts.size()), skybox_material);
+    Renderer::Get().Draw(*skybox_va, static_cast<int>(skybox_verts.size()), skybox_material.get());
     Renderer::Get().SetDepthFunction(TestingFunc::LESS);
 }
 
@@ -172,17 +169,11 @@ void SceneCubemap::ConstructScene()
     auto box2 = std::make_unique<Model>("resources/models/box.fbx");
     box2->SetLocation({1.5f, 0.0f, 0.0f});
 
-    auto floor_material = ResourceManager::Get().GetMaterial("floor_material");
-    if (!floor_material) {
-        floor_material = ResourceManager::Get().CreateMaterial("floor_material", OBJ_VERT_PATH, OBJ_FRAG_PATH);
-        floor_material->AddTexture2D("resources/textures/metal.png", "material.diffuse");
-    }
+    floor_material = std::make_shared<Material>(OBJ_VERT_PATH, OBJ_FRAG_PATH);
+    floor_material->AddTexture2D("resources/textures/metal.png", "material.diffuse");
 
-    auto box_material = ResourceManager::Get().GetMaterial("box_material");
-    if (!box_material) {
-        box_material = ResourceManager::Get().CreateMaterial("box_material", OBJ_VERT_PATH, OBJ_FRAG_PATH);
-        box_material->AddTexture2D("resources/textures/container.jpg", "material.diffuse");
-    }
+    box_material = std::make_shared<Material>(OBJ_VERT_PATH, OBJ_FRAG_PATH);
+    box_material->AddTexture2D("resources/textures/container.jpg", "material.diffuse");
 
     floor->SetMaterialSlot(0, floor_material);
     box1->SetMaterialSlot(0, box_material);
@@ -191,11 +182,15 @@ void SceneCubemap::ConstructScene()
     objects.push_back(std::move(floor));
     objects.push_back(std::move(box1));
     objects.push_back(std::move(box2));
+
+    reflection_material = std::make_shared<Material>(REFLECTION_VERT_PATH, REFLECTION_FRAG_PATH);
+    reflection_material->AddTexture("cubemap", cubemap);
+
+    refraction_material = std::make_shared<Material>(REFRACTION_VERT_PATH, REFRACTION_FRAG_PATH);
+    refraction_material->AddTexture("cubemap", cubemap);
 }
 
 void SceneCubemap::SetNormalScene() {
-    auto floor_material = ResourceManager::Get().GetMaterial("floor_material");
-    auto box_material = ResourceManager::Get().GetMaterial("box_material");
 
     objects[0]->SetMaterialSlot(0, floor_material);
     for (auto& obj : objects | std::views::drop(1)) {
@@ -205,11 +200,6 @@ void SceneCubemap::SetNormalScene() {
 
 void SceneCubemap::SetReflectionScene()
 {
-    auto reflection_material = ResourceManager::Get().GetMaterial("reflection_material");
-    if (!reflection_material) {
-        reflection_material = ResourceManager::Get().CreateMaterial("reflection_material", REFLECTION_VERT_PATH, REFLECTION_FRAG_PATH);
-        reflection_material->AddTexture("cubemap", cubemap);
-    }
 
     for (auto& obj : objects) {
         obj->SetMaterialSlot(0, reflection_material);
@@ -218,11 +208,6 @@ void SceneCubemap::SetReflectionScene()
 
 void SceneCubemap::SetRefractionScene()
 {
-    auto refraction_material = ResourceManager::Get().GetMaterial("refraction_material");
-    if (!refraction_material) {
-        refraction_material = ResourceManager::Get().CreateMaterial("refraction_material", REFRACTION_VERT_PATH, REFRACTION_FRAG_PATH);
-        refraction_material->AddTexture("cubemap", cubemap);
-    }
 
     for (auto& obj : objects) {
         obj->SetMaterialSlot(0, refraction_material);

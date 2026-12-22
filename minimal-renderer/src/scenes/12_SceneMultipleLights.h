@@ -23,7 +23,7 @@ private:
     std::unique_ptr<VertexArray>                object_va;
     std::unique_ptr<VertexBuffer>               object_vb;
     std::unique_ptr<IndexBuffer>                object_ib;
-    std::vector<Material*> object_materials;
+    std::vector<std::shared_ptr<Material> > object_materials;
 
     std::unique_ptr<DirectionalLight>           directional_light;
     std::vector<std::unique_ptr<PointLight>>    point_lights;

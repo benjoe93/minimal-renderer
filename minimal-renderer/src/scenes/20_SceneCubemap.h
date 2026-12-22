@@ -18,8 +18,13 @@ private:
 
     std::unique_ptr<VertexArray>    skybox_va;
     std::unique_ptr<VertexBuffer>   skybox_vb;
-    Material* skybox_material;
     TextureCubemap* cubemap;
+
+    std::shared_ptr<Material> floor_material;
+    std::shared_ptr<Material> box_material;
+    std::shared_ptr<Material> reflection_material;
+    std::shared_ptr<Material> refraction_material;
+    std::shared_ptr<Material> skybox_material;
 
     int m_active_mode = 0;
     const char* m_view_modes[3] = { "Normal", "Reflection", "Refraction" };

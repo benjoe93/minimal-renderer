@@ -87,31 +87,6 @@ Shader * ResourceManager::GetShader(const std::string &vertex_path, const std::s
     return ptr;
 }
 
-Material * ResourceManager::CreateMaterial(const std::string &name, const std::string &vertex_path, const std::string &fragment_path, const std::string &geometry_path) {
-    // Note: Material constructor gets shader from ResourceManager
-    std::unique_ptr<Material> new_material;
-    if (geometry_path.empty()) {
-        m_materials[name] = std::make_unique<Material>(vertex_path, fragment_path);
-    }
-    else {
-        m_materials[name] = std::make_unique<Material>(vertex_path, fragment_path, geometry_path);
-    }
-
-    return m_materials[name].get();
-}
-
-Material * ResourceManager::GetMaterial(const std::string &name) {
-    if (m_materials.contains(name)) {
-        return m_materials[name].get();
-    }
-
-    return nullptr;
-}
-
-bool ResourceManager::IsValidMaterial(const std::string &name) const {
-    return m_materials.contains(name);
-}
-
 RenderTarget* ResourceManager::GetRenderTarget(const std::string& name, GLuint width, GLuint height, GLuint nr_channels) {
     auto it = m_render_targets.find(name);
     if (it != m_render_targets.end())

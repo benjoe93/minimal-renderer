@@ -31,12 +31,10 @@ static unsigned int indices[] = {
 SceneTransform::SceneTransform()
     : Scene(StaticName())
 {
-    material = ResourceManager::Get().GetMaterial("transform_material");
-    if (!material) {
-        material = ResourceManager::Get().CreateMaterial("transform_material", "resources/shaders/00_GettingStarted/transform.vert", "resources/shaders/00_GettingStarted/texture_loading.frag");
-        material->AddTexture2D("resources/textures/container.jpg", "texture1", true);
-        material->AddTexture2D("resources/textures/awesomeface.png", "texture2", true);
-    }
+    material = std::make_shared<Material>("resources/shaders/00_GettingStarted/transform.vert",
+                                          "resources/shaders/00_GettingStarted/texture_loading.frag");
+    material->AddTexture2D("resources/textures/container.jpg", "texture1", true);
+    material->AddTexture2D("resources/textures/awesomeface.png", "texture2", true);
 
     // geometry setup
     // vertex array object
@@ -75,7 +73,7 @@ void SceneTransform::OnRender()
 
     // draw
     material->SetUniform("transform", trans);
-    Renderer::Get().Draw(*vao, *ebo, material);
+    Renderer::Get().Draw(*vao, *ebo, material.get());
 }
 
 void SceneTransform::OnImGuiRender()

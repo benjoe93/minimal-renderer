@@ -93,12 +93,10 @@ SceneCubeMultiple::SceneCubeMultiple()
     Renderer::Get().SetBackgroundColor({ 0.2f, 0.3f, 0.3f, 1.0f });
 
     // material setup
-    material = ResourceManager::Get().GetMaterial("cube_material");
-    if (!material) {
-        material = ResourceManager::Get().CreateMaterial("cube_material", "resources/shaders/00_GettingStarted/default.vert", "resources/shaders/00_GettingStarted/default.frag");
-        material->AddTexture2D("resources/textures/container.jpg", "texture_1");
-        material->AddTexture2D("resources/textures/awesomeface.png", "texture_2");
-    }
+    material = std::make_shared<Material>("resources/shaders/00_GettingStarted/default.vert",
+                                          "resources/shaders/00_GettingStarted/default.frag");
+    material->AddTexture2D("resources/textures/container.jpg", "texture_1");
+    material->AddTexture2D("resources/textures/awesomeface.png", "texture_2");
 
     // geometry setup
     va = std::make_unique<VertexArray>();
@@ -140,7 +138,7 @@ void SceneCubeMultiple::OnRender()
         material->SetUniform("projection", projection);
 
         // draw first triangle
-        Renderer::Get().Draw(*va, *ib , material);
+        Renderer::Get().Draw(*va, *ib , material.get());
     }
 }
 

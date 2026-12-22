@@ -117,14 +117,10 @@ SceneLightCasters::SceneLightCasters()
     object_materials.clear();
     for (int i = 0; i < 10; i++)
     {
-        std::string mat_name = "obj_mat_" + std::to_string(i);
-
-        auto current_mat = ResourceManager::Get().GetMaterial(mat_name);
-        if (!current_mat) {
-            current_mat = ResourceManager::Get().CreateMaterial(mat_name, "resources/shaders/01_Lighting/03_LightCasters/object.vert", "resources/shaders/01_Lighting/03_LightCasters/object.frag");
-            current_mat->AddTexture2D("resources/textures/container2.png", "material.diffuse", true);
-            current_mat->AddTexture2D("resources/textures/container2_specular.png", "material.specular", true);
-        }
+        auto current_mat = std::make_shared<Material>("resources/shaders/01_Lighting/03_LightCasters/object.vert",
+                                                      "resources/shaders/01_Lighting/03_LightCasters/object.frag");
+        current_mat->AddTexture2D("resources/textures/container2.png", "material.diffuse", true);
+        current_mat->AddTexture2D("resources/textures/container2_specular.png", "material.specular", true);
 
         object_materials.push_back(current_mat);
     }
@@ -144,10 +140,8 @@ SceneLightCasters::SceneLightCasters()
 
     light_va->SetLayout(*light_vb, 0, 3, GL_FLOAT, GL_FALSE, 8 * sizeof(float), nullptr);
 
-    light_material = ResourceManager::Get().GetMaterial("light_mat");
-    if (!light_material) {
-        light_material = ResourceManager::Get().CreateMaterial("light_mat", "resources/shaders/01_Lighting/03_LightCasters/light.vert", "resources/shaders/01_Lighting/03_LightCasters/light.frag");
-    }
+    light_material = std::make_shared<Material>("resources/shaders/01_Lighting/03_LightCasters/light.vert",
+                                                "resources/shaders/01_Lighting/03_LightCasters/light.frag");
 
 
     light_va->Unbind();
@@ -274,11 +268,11 @@ void SceneLightCasters::OnRender()
     // geometry rendering
     for (int i = 0; i < 10; i++)
     {
-        Renderer::Get().Draw(*object_va, *object_ib, object_materials[i]);
+        Renderer::Get().Draw(*object_va, *object_ib, object_materials[i].get());
     }
 
     // light rendering
-    Renderer::Get().Draw(*light_va, *light_ib, light_material);
+    Renderer::Get().Draw(*light_va, *light_ib, light_material.get());
 }
 
 void SceneLightCasters::OnImGuiRender()

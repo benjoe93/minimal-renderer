@@ -16,7 +16,7 @@ private:
     std::unique_ptr<VertexBuffer> vb;
     std::unique_ptr<IndexBuffer> ib;
 
-    Material* material;
+    std::shared_ptr<Material> material;
 
     float location[3] = { 0.0f, 0.0f, 0.0f };
     float rotation[3] = { 0.0f, 0.0f, 0.0f };

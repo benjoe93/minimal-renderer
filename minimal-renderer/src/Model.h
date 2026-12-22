@@ -25,7 +25,7 @@ private:
     std::string m_directory;
     std::vector<std::unique_ptr<Mesh>> m_meshes;
 
-    std::unordered_map<uint32_t, Material*> m_material_slots;
+    std::unordered_map<uint32_t, std::shared_ptr<Material> > m_material_slots;
 
     glm::mat4 m_model_matrix = glm::mat4(1.0);
     bool m_matrix_dirty = true;
@@ -57,7 +57,7 @@ public:
     const glm::vec3& GetScale() const { return m_transform.Scale; }
 
     // Material slot management
-    void SetMaterialSlot(uint32_t slot_id, Material* material);
+    void SetMaterialSlot(uint32_t slot_id, std::shared_ptr<Material> material);
     Material* GetMaterialSlot(uint32_t slot_id) const;
     bool HasMaterialSlot(uint32_t slot_id) const;
 

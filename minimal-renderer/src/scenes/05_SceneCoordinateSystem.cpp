@@ -35,12 +35,10 @@ SceneCoordinateSystem::SceneCoordinateSystem()
     : Scene(StaticName())
 {
     // material setup
-    material = ResourceManager::Get().GetMaterial("coord_material");
-    if (!material) {
-        material = ResourceManager::Get().CreateMaterial("coord_material", "resources/shaders/00_GettingStarted/default.vert", "resources/shaders/00_GettingStarted/default.frag");
-        material->AddTexture2D("resources/textures/container.jpg", "texture1", true);
-        material->AddTexture2D("resources/textures/awesomeface.png", "texture2", true);
-    }
+    material = std::make_shared<Material>("resources/shaders/00_GettingStarted/default.vert",
+                                          "resources/shaders/00_GettingStarted/default.frag");
+    material->AddTexture2D("resources/textures/container.jpg", "texture1", true);
+    material->AddTexture2D("resources/textures/awesomeface.png", "texture2", true);
 
     // geometry setup
     // vertex array object
@@ -90,7 +88,7 @@ void SceneCoordinateSystem::OnRender()
     material->SetUniform("model", model);
     material->SetUniform("view", view);
     material->SetUniform("projection", projection);
-    Renderer::Get().Draw(*vao, *ebo, material);
+    Renderer::Get().Draw(*vao, *ebo, material.get());
 }
 
 void SceneCoordinateSystem::OnImGuiRender()

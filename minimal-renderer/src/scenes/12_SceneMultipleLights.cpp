@@ -146,13 +146,10 @@ SceneMultipleLights::SceneMultipleLights()
 
     for (int mat_id = 0; mat_id < 10; mat_id++)
     {
-        std::string mat_name = "light_mat_" + std::to_string(mat_id);
-        auto current_mat = ResourceManager::Get().GetMaterial(mat_name);
-        if (!current_mat) {
-            current_mat = ResourceManager::Get().CreateMaterial(mat_name, "resources/shaders/01_Lighting/04_MultipleLights/object.vert", "resources/shaders/01_Lighting/04_MultipleLights/object.frag");
-            current_mat->AddTexture2D("resources/textures/container2.png", "material.diffuse", true);
-            current_mat->AddTexture2D("resources/textures/container2_specular.png", "material.specular", true);
-        }
+        auto current_mat = std::make_shared<Material>("resources/shaders/01_Lighting/04_MultipleLights/object.vert",
+                                                      "resources/shaders/01_Lighting/04_MultipleLights/object.frag");
+        current_mat->AddTexture2D("resources/textures/container2.png", "material.diffuse", true);
+        current_mat->AddTexture2D("resources/textures/container2_specular.png", "material.specular", true);
         object_materials.push_back(current_mat);
     }
 
@@ -255,7 +252,7 @@ void SceneMultipleLights::OnRender()
     // geometry rendering
     for (int obj_id = 0; obj_id < 10; obj_id++)
     {
-        Renderer::Get().Draw(*object_va, *object_ib, object_materials[obj_id]);
+        Renderer::Get().Draw(*object_va, *object_ib, object_materials[obj_id].get());
     }
 }
 

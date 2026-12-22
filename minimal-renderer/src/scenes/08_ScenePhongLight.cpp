@@ -104,10 +104,8 @@ ScenePhongLight::ScenePhongLight()
     object_vb->Unbind();
     object_ib->Unbind();
 
-    object_material = ResourceManager::Get().GetMaterial("phong_material");
-    if (!object_material) {
-        object_material = ResourceManager::Get().CreateMaterial("phong_material", "resources/shaders/01_Lighting/00_PhongLighting/object.vert", "resources/shaders/01_Lighting/00_PhongLighting/object.frag");
-    }
+    object_material = std::make_shared<Material>("resources/shaders/01_Lighting/00_PhongLighting/object.vert",
+                                                 "resources/shaders/01_Lighting/00_PhongLighting/object.frag");
 
     // light setup
     light_va = std::make_unique<VertexArray>();
@@ -120,10 +118,8 @@ ScenePhongLight::ScenePhongLight()
 
     light_va->SetLayout(*light_vb, 0, 3, GL_FLOAT, GL_FALSE, 6 * sizeof(float), (void*)0);
 
-    light_material = ResourceManager::Get().GetMaterial("light_material");
-    if (!light_material) {
-        light_material = ResourceManager::Get().CreateMaterial("light_material", "resources/shaders/01_Lighting/00_PhongLighting/light.vert", "resources/shaders/01_Lighting/00_PhongLighting/light.frag");
-    }
+    light_material = std::make_shared<Material>("resources/shaders/01_Lighting/00_PhongLighting/light.vert",
+                                                "resources/shaders/01_Lighting/00_PhongLighting/light.frag");
 
     light_va->Unbind();
     light_vb->Unbind();
@@ -150,7 +146,7 @@ void ScenePhongLight::OnRender()
     object_material->SetUniform("u_lightColor", {light_color[0], light_color[1], light_color[2]});
     object_material->SetUniform("u_lightPos", {light_position[0], light_position[1], light_position[2]});
 
-    Renderer::Get().Draw(*object_va, *object_ib, object_material);
+    Renderer::Get().Draw(*object_va, *object_ib, object_material.get());
 
     // light rendering
     light_material->Bind();
@@ -163,7 +159,7 @@ void ScenePhongLight::OnRender()
 
     light_material->SetUniform("u_lightColor", {light_color[0], light_color[1], light_color[2]});
 
-    Renderer::Get().Draw(*light_va, *light_ib, light_material);
+    Renderer::Get().Draw(*light_va, *light_ib, light_material.get());
 }
 
 void ScenePhongLight::OnImGuiRender()
