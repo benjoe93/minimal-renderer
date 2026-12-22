@@ -49,7 +49,11 @@ class Framebuffer
 {
 private:
     GLuint m_renderer_id;
-    std::unordered_map<AttachmentTarget, RenderTarget*> render_targets;
+    std::unordered_map<AttachmentTarget, std::unique_ptr<RenderTarget>> m_render_targets;
+    std::unordered_map<AttachmentTarget, std::unique_ptr<RenderBuffer>> m_render_buffers;
+
+    GLuint m_width = 0;
+    GLuint m_height = 0;
 
     void Validate() const;
 
@@ -65,8 +69,10 @@ public:
     void Bind() const;
     void Unbind() const;
 
-    void AttachRenderTarget(AttachmentTarget target, RenderTarget* render_target);
-    void AttachRenderBuffer(AttachmentTarget target, const RenderBuffer* render_buffer);
+    void Resize(GLuint width, GLuint height);
+
+    void AttachRenderTarget(AttachmentTarget target, GLuint width, GLuint height, GLuint nr_channels);
+    void AttachRenderBuffer(AttachmentTarget target, GLuint width, GLuint height);
 
     GLuint GetId() const { return m_renderer_id; }
 

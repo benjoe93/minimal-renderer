@@ -87,40 +87,6 @@ Shader * ResourceManager::GetShader(const std::string &vertex_path, const std::s
     return ptr;
 }
 
-RenderTarget* ResourceManager::GetRenderTarget(const std::string& name, GLuint width, GLuint height, GLuint nr_channels) {
-    auto it = m_render_targets.find(name);
-    if (it != m_render_targets.end())
-        return it->second.get();
-
-    auto new_target = std::make_unique<RenderTarget>(width, height, nr_channels);
-    RenderTarget* ptr = new_target.get();
-    m_render_targets[name] = std::move(new_target);
-    return ptr;
-}
-
-RenderBuffer* ResourceManager::GetRenderBuffer(const std::string& name, GLuint width, GLuint height) {
-    auto it = m_render_buffers.find(name);
-    if (it != m_render_buffers.end())
-        return it->second.get();
-
-    auto new_buffer = std::make_unique<RenderBuffer>(width, height);
-    RenderBuffer* ptr = new_buffer.get();
-    m_render_buffers[name] = std::move(new_buffer);
-    return ptr;
-}
-
-Framebuffer * ResourceManager::GetFramebuffer(const std::string &name) {
-    auto it = m_framebuffers.find(name);
-    if (it != m_framebuffers.end()) {
-        return it->second.get();
-    }
-
-    auto new_buffer = std::make_unique<Framebuffer>();
-    Framebuffer* ptr = new_buffer.get();
-    m_framebuffers[name] = std::move(new_buffer);
-    return ptr;
-}
-
 void ResourceManager::RemoveTexture2D(const std::string& file_path) {
     m_textures_2d.erase(file_path);
 }

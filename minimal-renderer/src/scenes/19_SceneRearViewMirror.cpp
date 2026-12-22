@@ -9,9 +9,8 @@
 #include "Material.h"
 #include "Mesh.h"
 #include "Model.h"
-#include "FrameBuffer.h"
+#include "Framebuffer.h"
 #include "RenderTarget.h"
-#include "ResourceManager.h"
 
 #include "19_SceneRearViewMirror.h"
 
@@ -39,12 +38,19 @@ SceneRearViewMirror::SceneRearViewMirror()
     framebuffer = std::make_unique<Framebuffer>();
 
     // create a color attachment texture
-    render_target = new RenderTarget(AppState::Get().GetViewport()->GetWidth(), AppState::Get().GetViewport()->GetHeight(), 3);
-    framebuffer->AttachRenderTarget(AttachmentTarget::COLOR0, render_target);
+    framebuffer->AttachRenderTarget(
+        AttachmentTarget::COLOR0,
+        AppState::Get().GetViewport()->GetWidth(),
+        AppState::Get().GetViewport()->GetHeight(),
+        3
+    );
 
     // create a renderbuffer object for depth and stencil attachment (we won't be sampling these)
-    render_buffer = new RenderBuffer(AppState::Get().GetViewport()->GetWidth(), AppState::Get().GetViewport()->GetHeight());
-    framebuffer->AttachRenderBuffer(AttachmentTarget::DEPTH_STENCIL, render_buffer);
+    framebuffer->AttachRenderBuffer(
+        AttachmentTarget::DEPTH_STENCIL,
+        AppState::Get().GetViewport()->GetWidth(),
+        AppState::Get().GetViewport()->GetHeight()
+    );
     
     // unbind to prevent accidental renders
     framebuffer->Unbind();
@@ -62,16 +68,10 @@ SceneRearViewMirror::SceneRearViewMirror()
         "resources/shaders/03_AdvancedOpenGL/04_Framebuffer/framebuffer.vert",
         "resources/shaders/03_AdvancedOpenGL/04_Framebuffer/mirror.frag"
     );
-    quad_material->AddTexture("screenTexture", render_target);
+    quad_material->AddTexture("screenTexture", framebuffer->GetRenderTarget(AttachmentTarget::COLOR0));
     quad->SetMaterialSlot(0, quad_material);
 
     ConstructScene();
-}
-
-SceneRearViewMirror::~SceneRearViewMirror()
-{
-    delete render_buffer;
-    delete render_target;
 }
 
 void SceneRearViewMirror::OnUpdate(double delta_time)
@@ -89,6 +89,11 @@ void SceneRearViewMirror::OnRender()
         static_cast<float>(AppState::Get().GetViewport()->GetWidth()) / static_cast<float>(AppState::Get().GetViewport()->GetHeight()),
         AppState::Get().GetNearPlane(),
         AppState::Get().GetFarPlane()
+    );
+
+    framebuffer->Resize(
+        AppState::Get().GetViewport()->GetWidth(),
+        AppState::Get().GetViewport()->GetHeight()
     );
 
     // first pass

@@ -7,9 +7,7 @@ class RenderTarget;
 
 class Viewport {
 private:
-    Framebuffer* m_framebuffer;
-    RenderTarget* m_render_target;
-    RenderBuffer* m_render_buffer;
+    std::unique_ptr<Framebuffer> m_framebuffer;
 
     int m_width, m_height, m_id;
     std::string m_viewport_name;
@@ -17,7 +15,7 @@ private:
 
 public:
     Viewport(int id = 0);
-    ~Viewport() = default;
+    ~Viewport();
 
     // Bind framebuffer for scene rendering
     void Bind();

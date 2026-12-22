@@ -12,8 +12,6 @@ class SceneRearViewMirror : public Scene
 {
 private:
     std::unique_ptr<Framebuffer> framebuffer;
-    RenderBuffer* render_buffer;
-    RenderTarget* render_target;
 
     std::vector<std::unique_ptr<Model>> objects;
     std::unique_ptr<Model> quad;
@@ -22,7 +20,6 @@ private:
 
 public:
     SceneRearViewMirror();
-    ~SceneRearViewMirror();
 
     static std::string StaticName() { return "19_RearViewMirror"; }
 

@@ -9,9 +9,8 @@
 #include "Material.h"
 #include "Mesh.h"
 #include "Model.h"
-#include "FrameBuffer.h"
+#include "Framebuffer.h"
 #include "RenderTarget.h"
-#include "ResourceManager.h"
 
 #include "18_SceneFrameBuffers.h"
 
@@ -42,12 +41,19 @@ SceneFramebuffer::SceneFramebuffer()
     framebuffer = std::make_unique<Framebuffer>();
 
     // create a color attachment texture
-    render_target = new RenderTarget(AppState::Get().GetViewport()->GetWidth(), AppState::Get().GetViewport()->GetHeight(), 3);
-    framebuffer->AttachRenderTarget(AttachmentTarget::COLOR0, render_target);
+    framebuffer->AttachRenderTarget(
+        AttachmentTarget::COLOR0,
+        AppState::Get().GetViewport()->GetWidth(),
+        AppState::Get().GetViewport()->GetHeight(),
+        3
+    );
 
     // create a renderbuffer object for depth and stencil attachment (we won't be sampling these)
-    render_buffer = new RenderBuffer(AppState::Get().GetViewport()->GetWidth(), AppState::Get().GetViewport()->GetHeight());
-    framebuffer->AttachRenderBuffer(AttachmentTarget::DEPTH_STENCIL, render_buffer);
+    framebuffer->AttachRenderBuffer(
+        AttachmentTarget::DEPTH_STENCIL,
+        AppState::Get().GetViewport()->GetWidth(),
+        AppState::Get().GetViewport()->GetHeight()
+    );
     
     // unbind to prevent accidental renders
     framebuffer->Unbind();
@@ -63,16 +69,10 @@ SceneFramebuffer::SceneFramebuffer()
     );
 
     quad_material = std::make_shared<Material>(BUFFER_VERT_PATH, BUFFER_FRAG_PATH);
-    quad_material->AddTexture("screenTexture", render_target);
+    quad_material->AddTexture("screenTexture", framebuffer->GetRenderTarget(AttachmentTarget::COLOR0));
     quad_normal->SetMaterialSlot(0, quad_material);
 
     ConstructScene();
-}
-
-SceneFramebuffer::~SceneFramebuffer()
-{
-    delete render_buffer;
-    delete render_target;
 }
 
 void SceneFramebuffer::OnUpdate(double delta_time)
@@ -82,6 +82,11 @@ void SceneFramebuffer::OnUpdate(double delta_time)
 
 void SceneFramebuffer::OnRender()
 {
+    framebuffer->Resize(
+        AppState::Get().GetViewport()->GetWidth(),
+        AppState::Get().GetViewport()->GetHeight()
+    );
+
     // first pass
     framebuffer->Bind();
     Renderer::Get().Clear();

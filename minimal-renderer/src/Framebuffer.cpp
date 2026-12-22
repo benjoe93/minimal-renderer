@@ -25,23 +25,59 @@ void Framebuffer::Unbind() const {
     GLCall(glBindFramebuffer(GL_FRAMEBUFFER, 0));
 }
 
-void Framebuffer::AttachRenderTarget(AttachmentTarget target, RenderTarget *render_target) {
+void Framebuffer::Resize(GLuint width, GLuint height) {
+    if (width == m_width && height == m_height)
+        return;
+
+    m_width = width;
+    m_height = height;
+
+    if (!m_render_buffers.empty()) {
+        for (auto it = m_render_buffers.begin(); it != m_render_buffers.end(); ++it) {
+            it->second->Resize(m_width, m_height);
+        }
+    }
+    if (!m_render_targets.empty()) {
+        for (auto it = m_render_targets.begin(); it != m_render_targets.end(); ++it) {
+            it->second->Resize(m_width, m_height);
+        }
+    }
+}
+
+void Framebuffer::AttachRenderTarget(AttachmentTarget target, GLuint width, GLuint height, GLuint nr_channels) {
+    m_render_targets[target] = std::make_unique<RenderTarget>(width, height, nr_channels);
+
     GLCall(
-        glFramebufferTexture2D(GL_FRAMEBUFFER, static_cast<GLenum>(target), GL_TEXTURE_2D, render_target->GetId(), 0));
-    render_targets[target] = render_target;
+        glFramebufferTexture2D(
+            GL_FRAMEBUFFER,
+            static_cast<GLenum>(target),
+            GL_TEXTURE_2D,
+            m_render_targets[target].get()->GetId(),
+            0
+        )
+    );
+
     Validate();
 }
 
-void Framebuffer::AttachRenderBuffer(AttachmentTarget target, const RenderBuffer *render_buffer) {
+void Framebuffer::AttachRenderBuffer(AttachmentTarget target, GLuint width, GLuint height) {
+    m_render_buffers[target] = std::make_unique<RenderBuffer>(width, height);
+
     GLCall(
-        glFramebufferRenderbuffer(GL_FRAMEBUFFER, static_cast<GLenum>(target), GL_RENDERBUFFER, render_buffer->GetId()
-        ));
+        glFramebufferRenderbuffer(
+            GL_FRAMEBUFFER,
+            static_cast<GLenum>(target),
+            GL_RENDERBUFFER,
+            m_render_buffers[target].get()->GetId()
+        )
+    );
+
     Validate();
 }
 
-RenderTarget *Framebuffer::GetRenderTarget(const AttachmentTarget target) const {
-    if (auto it = render_targets.find(target); it != render_targets.end())
-        return it->second;
+RenderTarget* Framebuffer::GetRenderTarget(const AttachmentTarget target) const {
+    if (auto it = m_render_targets.find(target); it != m_render_targets.end())
+        return it->second.get();
     return nullptr;
 }
 
@@ -71,7 +107,8 @@ void Framebuffer::Validate() const {
                      m_renderer_id, error);
             break;
         case GL_FRAMEBUFFER_INCOMPLETE_MISSING_ATTACHMENT:
-            Log::Add(Log::Level::ERROR, k_log_framebuffer, "{} error: No images are attached to the framebuffer. {}", m_renderer_id,
+            Log::Add(Log::Level::ERROR, k_log_framebuffer, "{} error: No images are attached to the framebuffer. {}",
+                     m_renderer_id,
                      error);
             break;
         case GL_FRAMEBUFFER_INCOMPLETE_DRAW_BUFFER:
@@ -100,7 +137,8 @@ void Framebuffer::Validate() const {
                      m_renderer_id, error);
             break;
         default:
-            Log::Add(Log::Level::ERROR, k_log_framebuffer, "{} error: Unknown framebuffer error. {}", m_renderer_id, error);
+            Log::Add(Log::Level::ERROR, k_log_framebuffer, "{} error: Unknown framebuffer error. {}", m_renderer_id,
+                     error);
             break;
     }
 }

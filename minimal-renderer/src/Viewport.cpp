@@ -20,18 +20,17 @@ Viewport::Viewport(int id)
     m_viewport_name = "viewport_" + std::to_string(m_id);
 
     // Get render target and render buffer
-    m_render_target = ResourceManager::Get().GetRenderTarget(m_viewport_name, m_width, m_height, 3);
-    m_render_buffer = ResourceManager::Get().GetRenderBuffer(m_viewport_name, m_width, m_height);
-
-    m_framebuffer = ResourceManager::Get().GetFramebuffer(m_viewport_name);
+    m_framebuffer = std::make_unique<Framebuffer>();
     m_framebuffer->Bind();
-    m_framebuffer->AttachRenderTarget(AttachmentTarget::COLOR0, m_render_target);
-    m_framebuffer->AttachRenderBuffer(AttachmentTarget::DEPTH_STENCIL, m_render_buffer);
+    m_framebuffer->AttachRenderTarget(AttachmentTarget::COLOR0, m_width, m_height, 3);
+    m_framebuffer->AttachRenderBuffer(AttachmentTarget::DEPTH_STENCIL, m_width, m_height);
 
     if (!m_framebuffer->IsComplete()) {
         Log::Add(Log::Level::ERROR, k_log_viewport, "Framebuffer incomplete after creation!");
     }
 }
+
+Viewport::~Viewport() = default;
 
 void Viewport::Bind() {
     m_framebuffer->Bind();
@@ -55,8 +54,7 @@ void Viewport::Resize(int width, int height) {
     m_width = width;
     m_height = height;
 
-    m_render_target->Resize(width, height);
-    m_render_buffer->Resize(width, height);
+    m_framebuffer->Resize(width, height);
 }
 
 void Viewport::RenderImGuiWindow() {
@@ -75,8 +73,9 @@ void Viewport::RenderImGuiWindow() {
     }
 
     // Display the texture
+    const auto render_target = m_framebuffer->GetRenderTarget(AttachmentTarget::COLOR0)->GetId();
     ImGui::Image(
-        (ImTextureID)(intptr_t)m_render_target->GetId(),
+        (ImTextureID)(intptr_t)render_target,
         ImVec2(static_cast<float>(m_width), static_cast<float>(m_height)),
         ImVec2(0, 1),   // UV top-left
         ImVec2(1, 0)    // UV bottom-right

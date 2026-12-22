@@ -12,8 +12,6 @@ class SceneFramebuffer: public Scene
 {
 private:
     std::unique_ptr<Framebuffer> framebuffer;
-    RenderBuffer* render_buffer;
-    RenderTarget* render_target;
 
     std::vector<std::unique_ptr<Model>> objects;
     std::unique_ptr<Model> quad_normal;
@@ -27,7 +25,6 @@ private:
 
 public:
     SceneFramebuffer();
-    ~SceneFramebuffer();
 
     static std::string StaticName() { return "18_Framebuffers"; }
 
