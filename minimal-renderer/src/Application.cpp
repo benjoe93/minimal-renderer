@@ -107,6 +107,9 @@ int main() {
         editor_ui.BeginFrame();
         editor_ui.Render(); // Menu bar and docking
 
+        // update aspect ratio
+        AppState::Get().GetActiveCamera().SetAspectRatio(static_cast<float>(viewport->GetWidth()) / static_cast<float>(viewport->GetHeight()));
+
         // Handle scene switching from menu
         std::string requested_scene = editor_ui.GetRequestedScene();
         if (!requested_scene.empty()) {

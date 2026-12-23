@@ -48,12 +48,7 @@ void SceneTemplate::OnUpdate(double delta_time)
 void SceneTemplate::OnRender()
 {
     Camera& cam = AppState::Get().GetActiveCamera();
-    const auto viewport = AppState::Get().GetViewport();
-    const glm::mat4 projection = glm::perspective(
-        glm::radians(cam.GetFov()),
-        static_cast<float>(viewport->GetWidth()) / static_cast<float>(viewport->GetHeight()),
-        AppState::Get().GetNearPlane(),
-        AppState::Get().GetFarPlane());
+    const glm::mat4 projection = cam.GetProjection();
 
     for (auto& obj : m_objects) {
         const glm::mat4 mvp = projection * cam.GetViewMatrix() * obj->GetModelMatrix();

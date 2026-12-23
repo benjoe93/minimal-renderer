@@ -18,9 +18,6 @@ private:
     GLuint m_scr_width = 1280;
     GLuint m_scr_height = 720;
 
-    float m_near_plane = 0.1f;
-    float m_far_plane  = 100.0f;
-
     bool m_cursor_enabled = true;
 
     glm::vec2 m_cursor_last_pos = {640.0f, 360.0f};
@@ -49,9 +46,6 @@ public:
 
     void SetCursorLastPosition(int x, int y);
     const glm::vec2& GetCursorLastPosition() const { return m_cursor_last_pos; };
-
-    float GetNearPlane() const { return m_near_plane; }
-    float GetFarPlane() const { return m_far_plane; }
 
     void SetScreenSize(GLuint width, GLuint height);
 

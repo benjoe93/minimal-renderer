@@ -54,12 +54,7 @@ void SceneGeoShader::OnRender()
     glm::vec3 cam_pos = cam.GetPosition();
 
     glm::mat4 projection, model, model_view, mvp;
-    projection = glm::perspective(
-        glm::radians(
-            cam.GetFov()),
-            static_cast<float>(AppState::Get().GetViewport()->GetWidth()) / static_cast<float>(AppState::Get().GetViewport()->GetHeight()),
-            AppState::Get().GetNearPlane(),
-            AppState::Get().GetFarPlane());
+    projection = cam.GetProjection();
 
     for (auto& material: m_object->GetAllMaterials()) {
         model = m_object->GetModelMatrix();

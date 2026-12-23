@@ -83,12 +83,7 @@ void SceneStencilTesting::OnRender()
     Camera& cam = AppState::Get().GetActiveCamera();
 
     glm::mat4 projection, model, model_view, mvp;
-    projection = glm::perspective(
-        glm::radians(
-            cam.GetFov()),
-            static_cast<float>(AppState::Get().GetViewport()->GetWidth()) / static_cast<float>(AppState::Get().GetViewport()->GetHeight()),
-        0.1f,
-        100.0f);
+    projection = cam.GetProjection();
 
     // Draw floor
     Renderer::Get().SetDepthTest(true);

@@ -156,7 +156,7 @@ void SceneLightCasters::OnUpdate(double delta_time)
     glm::vec3 cam_pos = cam.GetPosition();
 
     glm::mat4 projection, model, model_view, mvp;
-    projection = glm::perspective(glm::radians(cam.GetFov()), static_cast<float>(AppState::Get().GetViewport()->GetWidth()) / static_cast<float>(AppState::Get().GetViewport()->GetHeight()), 0.1f, 100.0f);
+    projection = cam.GetProjection();
 
     // geometry update
     // directional light
@@ -177,7 +177,7 @@ void SceneLightCasters::OnUpdate(double delta_time)
         object_materials[i]->SetUniform("material.shininess", 32.f);
 
         object_materials[i]->SetUniform("u_viewPos", glm::vec3(cam_pos[0], cam_pos[1], cam_pos[2]));
-        object_materials[i]->SetUniform("light.direction", glm::vec3(-light_position[0], -light_position[1], -light_position[2])); // Directon is need to be flipped to get the direction from the fragment to the light
+        object_materials[i]->SetUniform("light.direction", glm::vec3(-light_position[0], -light_position[1], -light_position[2])); // Direction is need to be flipped to get the direction from the fragment to the light
         object_materials[i]->SetUniform("light.ambient", glm::vec3(0.2f, 0.2f, 0.2f));
         object_materials[i]->SetUniform("light.diffuse", glm::vec3(light_color[0], light_color[1], light_color[2]));
         object_materials[i]->SetUniform("light.specular", glm::vec3(1.0f, 1.0f, 1.0f));

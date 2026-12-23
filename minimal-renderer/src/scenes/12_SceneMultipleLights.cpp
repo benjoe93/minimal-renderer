@@ -164,8 +164,7 @@ void SceneMultipleLights::OnUpdate(double delta_time)
     glm::vec3 cam_pos = cam.GetPosition();
 
     glm::mat4 projection, model, model_view, mvp;
-    projection = glm::perspective(glm::radians(cam.GetFov()), static_cast<float>(AppState::Get().GetViewport()->GetWidth()) / static_cast<float>(AppState::Get().GetViewport()->GetHeight()), 0.1f, 100.0f);
-
+    projection = cam.GetProjection();
     
     //directional light //
     m_directional_light->SetDirection(glm::vec3(m_dir_light_direction[0], m_dir_light_direction[1], m_dir_light_direction[2]));

@@ -23,17 +23,6 @@ SceneAdvancedGLSL::SceneAdvancedGLSL()
     // define the range of the buffer that links to a uniform binding point
     m_uniform_buffer->SetRange(0, 0, 2 * sizeof(glm::mat4));
 
-    // store the projection matrix (we only do this once now) (note: we're not using zoom anymore by changing the FoV)
-    Camera& cam = AppState::Get().GetActiveCamera();
-    glm::mat4 projection = glm::perspective(
-        glm::radians(cam.GetFov()),
-        static_cast<float>(AppState::Get().GetViewport()->GetWidth()) / static_cast<float>(AppState::Get().GetViewport()->GetHeight()),
-        AppState::Get().GetNearPlane(),
-        AppState::Get().GetFarPlane());
-    m_uniform_buffer->Bind();
-    m_uniform_buffer->StoreData(0, sizeof(glm::mat4), glm::value_ptr(projection));
-    m_uniform_buffer->Unbind();
-
     // Resources
     std::string plane = "resources/models/plane.fbx";
     std::string box = "resources/models/box.fbx";
@@ -78,25 +67,18 @@ void SceneAdvancedGLSL::OnUpdate(double delta_time)
     Renderer::Get().SetBackgroundColor(glm::vec4(0.1f, 0.1f, 0.1f, 1.0f));
     Camera& cam = AppState::Get().GetActiveCamera();
 
-    glm::mat4 projection, model_view, mvp, view;
-    projection = glm::perspective(
-        glm::radians(cam.GetFov()),
-        static_cast<float>(AppState::Get().GetViewport()->GetWidth()) / static_cast<float>(AppState::Get().GetViewport()->GetHeight()),
-        AppState::Get().GetNearPlane(),
-        AppState::Get().GetFarPlane());
-    view = cam.GetViewMatrix();
+    const glm::mat4 projection = cam.GetProjection();
+    const glm::mat4 view = cam.GetViewMatrix();
 
-    // set the view matrix in the uniform block - we only have to do this once per loop iteration.
+    // set projection and view once per frame, so the projection follows the viewport's aspect ratio
     m_uniform_buffer->Bind();
+    m_uniform_buffer->StoreData(0, sizeof(glm::mat4), glm::value_ptr(projection));
     m_uniform_buffer->StoreData(sizeof(glm::mat4), sizeof(glm::mat4), glm::value_ptr(view));
     m_uniform_buffer->Unbind();
 
     // objects
     for (auto& obj : m_objects)
     {
-        model_view = cam.GetViewMatrix() * obj->GetModelMatrix();
-        mvp = projection * model_view;
-
         for (Material* mat : obj->GetAllMaterials()) {
             mat->SetUniform("model", obj->GetModelMatrix());
         }

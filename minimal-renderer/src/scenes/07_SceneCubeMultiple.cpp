@@ -118,11 +118,7 @@ SceneCubeMultiple::SceneCubeMultiple()
 void SceneCubeMultiple::OnRender()
 {
     // Projection matrix
-    const glm::mat4 projection = glm::perspective(
-        glm::radians(AppState::Get().GetActiveCamera().GetFov()),
-        static_cast<float>(AppState::Get().GetViewport()->GetWidth()) / static_cast<float>(AppState::Get().GetViewport()->GetHeight()),
-        0.1f,
-        100.0f);
+    const glm::mat4 projection = AppState::Get().GetActiveCamera().GetProjection();
 
     // Model matrix
     for (unsigned char i = 0; i < 10; i++)

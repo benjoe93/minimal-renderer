@@ -48,6 +48,11 @@ void Camera::AddRoll(const float new_roll)
     UpdateRotation();
 }
 
+glm::mat4 Camera::GetProjection() const
+{
+    return glm::perspective(glm::radians(m_fov), m_aspect_ratio, m_plane_near, m_plane_far);
+}
+
 void Camera::MoveFwd(const double delta_time)
 {
     const float velocity = static_cast<float>(delta_time * m_cam_speed);
@@ -98,6 +103,8 @@ void Camera::UpdateRotation()
 
 void Camera::Reset() {
     m_fov = k_default_fov;
+    m_plane_near = k_default_plane_near;
+    m_plane_far = k_default_plane_far;
     m_cam_position = {0.0f, 0.0f, 3.0f};
     m_cam_direction = {0.0f, 0.0f, -1.0f};
     m_cam_up = {0.0f, 1.0f, 0.0f};

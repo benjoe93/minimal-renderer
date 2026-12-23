@@ -94,11 +94,7 @@ void SceneFramebuffer::OnRender()
     Camera& cam = AppState::Get().GetActiveCamera();
 
     glm::mat4 projection, model_view, mvp;
-    projection = glm::perspective(
-        glm::radians(cam.GetFov()),
-        static_cast<float>(AppState::Get().GetViewport()->GetWidth()) / static_cast<float>(AppState::Get().GetViewport()->GetHeight()),
-        AppState::Get().GetNearPlane(),
-        AppState::Get().GetFarPlane());
+    projection = cam.GetProjection();
 
     for (auto& obj : m_objects) {
         model_view = cam.GetViewMatrix() * obj->GetModelMatrix();

@@ -15,6 +15,7 @@
 
 #include "05_SceneCoordinateSystem.h"
 
+#include "Camera.h"
 #include "ResourceManager.h"
 #include "SceneRegistry.h"
 
@@ -71,8 +72,7 @@ void SceneCoordinateSystem::OnRender()
 
     // Projection matrix
     const auto& renderer = Renderer::Get();
-    const float aspect = static_cast<float>(AppState::Get().GetViewport()->GetWidth()) / static_cast<float>(AppState::Get().GetViewport()->GetHeight());
-    const glm::mat4 projection = glm::perspective(glm::radians(45.0f), aspect, AppState::Get().GetNearPlane(), AppState::Get().GetFarPlane());
+    const glm::mat4 projection = AppState::Get().GetActiveCamera().GetProjection();
 
     // View matrix
     auto view = glm::mat4(1.0f);

@@ -59,12 +59,7 @@ void SceneDepthTesting::OnRender() {
     glm::vec3 cam_pos = cam.GetPosition();
 
     glm::mat4 projection, model, model_view, mvp;
-    projection = glm::perspective(
-        glm::radians(
-            cam.GetFov()),
-            static_cast<float>(AppState::Get().GetViewport()->GetWidth()) / static_cast<float>(AppState::Get().GetViewport()->GetHeight()),
-        0.1f,
-        100.0f);
+    projection = cam.GetProjection();
 
     // geometry rendering -  we're doing this here to have the mvp updated right before the draw call even if multiple
     // objects are using the same material
