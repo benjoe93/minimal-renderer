@@ -9,17 +9,17 @@ class IndexBuffer;
 class SceneHelloTriangle : public Scene
 {
     private:
-        unsigned int vertex_shader = 0;
-        unsigned int fragment_shader = 0;
-        unsigned int shader_program = 0;
-        unsigned int VBO = 0;
-        unsigned int VAO = 0;
+        unsigned int m_vertex_shader = 0;
+        unsigned int m_fragment_shader = 0;
+        unsigned int m_shader_program = 0;
+        unsigned int m_vbo = 0;
+        unsigned int m_vao = 0;
 
 
     public:
         SceneHelloTriangle();
 
-        static std::string StaticName() { return "01_Hello_Triangle"; }
+        static std::string StaticName() { return "01_HelloTriangle"; }
 
         void OnUpdate(double delta_time) override;
         void OnRender() override;

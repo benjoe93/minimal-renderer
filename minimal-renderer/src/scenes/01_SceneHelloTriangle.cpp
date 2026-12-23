@@ -33,54 +33,54 @@ SceneHelloTriangle::SceneHelloTriangle()
 {
     // shader setup
     // vertex shader
-    vertex_shader = glCreateShader(GL_VERTEX_SHADER);
-    glShaderSource(vertex_shader, 1, &vertexShaderSource, nullptr);
-    glCompileShader(vertex_shader);
+    m_vertex_shader = glCreateShader(GL_VERTEX_SHADER);
+    glShaderSource(m_vertex_shader, 1, &vertexShaderSource, nullptr);
+    glCompileShader(m_vertex_shader);
     // check for shader compile errors
     int success;
     char infoLog[512];
-    glGetShaderiv(vertex_shader, GL_COMPILE_STATUS, &success);
+    glGetShaderiv(m_vertex_shader, GL_COMPILE_STATUS, &success);
     if (!success)
     {
-        glGetShaderInfoLog(vertex_shader, 512, nullptr, infoLog);
+        glGetShaderInfoLog(m_vertex_shader, 512, nullptr, infoLog);
         Log::Add(Log::Level::ERROR, k_log_group, "SHADER::VERTEX::COMPILATION_FAILED\n{}", infoLog);
     }
 
     // fragment shader
-    fragment_shader = glCreateShader(GL_FRAGMENT_SHADER);
-    glShaderSource(fragment_shader, 1, &fragmentShaderSource, nullptr);
-    glCompileShader(fragment_shader);
+    m_fragment_shader = glCreateShader(GL_FRAGMENT_SHADER);
+    glShaderSource(m_fragment_shader, 1, &fragmentShaderSource, nullptr);
+    glCompileShader(m_fragment_shader);
     // check for shader compile errors
-    glGetShaderiv(fragment_shader, GL_COMPILE_STATUS, &success);
+    glGetShaderiv(m_fragment_shader, GL_COMPILE_STATUS, &success);
     if (!success)
     {
-        glGetShaderInfoLog(fragment_shader, 512, nullptr, infoLog);
+        glGetShaderInfoLog(m_fragment_shader, 512, nullptr, infoLog);
         Log::Add(Log::Level::ERROR, k_log_group, "SHADER::FRAGMENT::COMPILATION_FAILED\n{}", infoLog);
     }
 
     // link shaders
-    shader_program = glCreateProgram();
-    glAttachShader(shader_program, vertex_shader);
-    glAttachShader(shader_program, fragment_shader);
-    glLinkProgram(shader_program);
+    m_shader_program = glCreateProgram();
+    glAttachShader(m_shader_program, m_vertex_shader);
+    glAttachShader(m_shader_program, m_fragment_shader);
+    glLinkProgram(m_shader_program);
     // check for linking errors
-    glGetProgramiv(shader_program, GL_LINK_STATUS, &success);
+    glGetProgramiv(m_shader_program, GL_LINK_STATUS, &success);
     if (!success) {
-        glGetProgramInfoLog(shader_program, 512, nullptr, infoLog);
+        glGetProgramInfoLog(m_shader_program, 512, nullptr, infoLog);
         Log::Add(Log::Level::ERROR, k_log_group, "SHADER::PROGRAM::LINKING_FAILED\n{}", infoLog);
     }
-    glDeleteShader(vertex_shader);
-    glDeleteShader(fragment_shader);
+    glDeleteShader(m_vertex_shader);
+    glDeleteShader(m_fragment_shader);
 
     // geometry setup
-    glGenVertexArrays(1, &VAO);
+    glGenVertexArrays(1, &m_vao);
 
     // vertex buffer object
-    glGenBuffers(1, &VBO);
+    glGenBuffers(1, &m_vbo);
     // bind the Vertex Array Object first, then bind and set vertex buffer(s), and then configure vertex attributes(s).
-    glBindVertexArray(VAO);
+    glBindVertexArray(m_vao);
 
-    glBindBuffer(GL_ARRAY_BUFFER, VBO);
+    glBindBuffer(GL_ARRAY_BUFFER, m_vbo);
     glBufferData(GL_ARRAY_BUFFER, sizeof(vertices), vertices, GL_STATIC_DRAW);
 
     // linking vertex attribs
@@ -103,8 +103,8 @@ void SceneHelloTriangle::OnRender()
     glClear(GL_COLOR_BUFFER_BIT);
 
     // draw first triangle
-    glUseProgram(shader_program);
-    glBindVertexArray(VAO);
+    glUseProgram(m_shader_program);
+    glBindVertexArray(m_vao);
     glDrawArrays(GL_TRIANGLES, 0, 3);
 }
 

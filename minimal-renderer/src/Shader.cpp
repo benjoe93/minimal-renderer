@@ -166,7 +166,7 @@ void Shader::PrintShaderFiles() const {
     Log::Add(Log::Level::DEBUG, k_log_shader, "Geo path: {}", m_geometry_path);
 }
 
-void Shader::BindUniformBuffer(const std::string &block_name, UniformBufferObj *buffer) {
+void Shader::BindUniformBuffer(const std::string &block_name, UniformBufferObject *buffer) {
     const auto binding_point = static_cast<GLuint>(u_uniform_buffers.size());
     if (m_renderer_id != 0) {
         const GLuint block_index = GetUniformBlockIndex(block_name);
@@ -179,7 +179,7 @@ void Shader::BindUniformBuffer(const std::string &block_name, UniformBufferObj *
     }
     u_uniform_buffers.emplace_back(block_name, buffer);
     // Bind the actual buffer to that binding point
-    GLCall(glBindBufferBase(GL_UNIFORM_BUFFER, binding_point, buffer->GetID()));
+    GLCall(glBindBufferBase(GL_UNIFORM_BUFFER, binding_point, buffer->GetId()));
 }
 
 GLuint Shader::GetUniformBlockIndex(const std::string &block_name) const {

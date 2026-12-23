@@ -14,8 +14,8 @@ class SceneGeoShader : public Scene
 private:
     Model* m_object;
     Shader* m_shader;
-    VertexArray* m_va;
-    VertexBuffer* m_vb;
+    VertexArray* m_vao;
+    VertexBuffer* m_vbo;
 
 public:
     SceneGeoShader();
@@ -27,7 +27,7 @@ public:
     void OnRender() override;
     void OnImGuiRender() override;
 
-    void Houses_constructor();
-    void Houses_update();
-    void Houses_render();
+    void ConstructHouse();
+    void UpdateHouse();
+    void RenderHouse();
 };

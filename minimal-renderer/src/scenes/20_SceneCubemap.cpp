@@ -18,17 +18,14 @@
 
 #include "SceneRegistry.h"
 
-#define OBJ_VERT_PATH "resources/shaders/03_AdvancedOpenGL/02_StencilTesting/object.vert"
-#define OBJ_FRAG_PATH "resources/shaders/03_AdvancedOpenGL/02_StencilTesting/object.frag"
-
-#define CUBE_VERT_PATH "resources/shaders/03_AdvancedOpenGL/05_Cubemap/cubemap.vert"
-#define CUBE_FRAG_PATH "resources/shaders/03_AdvancedOpenGL/05_Cubemap/cubemap.frag"
-
-#define REFLECTION_VERT_PATH "resources/shaders/03_AdvancedOpenGL/05_Cubemap/reflection.vert"
-#define REFLECTION_FRAG_PATH "resources/shaders/03_AdvancedOpenGL/05_Cubemap/reflection.frag"
-
-#define REFRACTION_VERT_PATH "resources/shaders/03_AdvancedOpenGL/05_Cubemap/reflection.vert"
-#define REFRACTION_FRAG_PATH "resources/shaders/03_AdvancedOpenGL/05_Cubemap/refraction.frag"
+constexpr const char* k_obj_vert_path = "resources/shaders/03_AdvancedOpenGL/02_StencilTesting/object.vert";
+constexpr const char* k_obj_frag_path = "resources/shaders/03_AdvancedOpenGL/02_StencilTesting/object.frag";
+constexpr const char* k_cube_vert_path = "resources/shaders/03_AdvancedOpenGL/05_Cubemap/cubemap.vert";
+constexpr const char* k_cube_frag_path = "resources/shaders/03_AdvancedOpenGL/05_Cubemap/cubemap.frag";
+constexpr const char* k_reflection_vert_path = "resources/shaders/03_AdvancedOpenGL/05_Cubemap/reflection.vert";
+constexpr const char* k_reflection_frag_path = "resources/shaders/03_AdvancedOpenGL/05_Cubemap/reflection.frag";
+constexpr const char* k_refraction_vert_path = "resources/shaders/03_AdvancedOpenGL/05_Cubemap/reflection.vert";
+constexpr const char* k_refraction_frag_path = "resources/shaders/03_AdvancedOpenGL/05_Cubemap/refraction.frag";
 
 static std::unordered_map<CubeSide, std::string> textures_faces = {
     { CubeSide::FRONT,    "resources/textures/skybox/front.jpg", },
@@ -85,17 +82,17 @@ static std::vector<float> skybox_verts = {
 SceneCubemap::SceneCubemap()
     : Scene(StaticName())
 {
-    skybox_va = std::make_unique<VertexArray>();
-    skybox_va->Bind();
+    m_skybox_vao = std::make_unique<VertexArray>();
+    m_skybox_vao->Bind();
 
-    skybox_vb = std::make_unique<VertexBuffer>(skybox_verts.data(), skybox_verts.size() * sizeof(float));
-    skybox_vb->Bind();
+    m_skybox_vbo = std::make_unique<VertexBuffer>(skybox_verts.data(), skybox_verts.size() * sizeof(float));
+    m_skybox_vbo->Bind();
 
-    skybox_va->SetLayout(*skybox_vb, 0, 3, GL_FLOAT, GL_FALSE, 3 * sizeof(float), nullptr);
+    m_skybox_vao->SetLayout(*m_skybox_vbo, 0, 3, GL_FLOAT, GL_FALSE, 3 * sizeof(float), nullptr);
 
-    skybox_material = std::make_shared<Material>(CUBE_VERT_PATH, CUBE_FRAG_PATH);
-    cubemap = ResourceManager::Get().GetCubemap(textures_faces);
-    skybox_material->AddTexture("cubemap", cubemap);
+    m_skybox_material = std::make_shared<Material>(k_cube_vert_path, k_cube_frag_path);
+    m_cubemap = ResourceManager::Get().GetCubemap(textures_faces);
+    m_skybox_material->AddTexture("cubemap", m_cubemap);
 
     ConstructScene();
 }
@@ -120,19 +117,19 @@ void SceneCubemap::OnUpdate(double delta_time)
 void SceneCubemap::OnRender()
 {
     Camera& cam = AppState::Get().GetActiveCamera();
-    glm::mat4 projection, ModelView, MVP;
+    glm::mat4 projection, model_view, mvp;
     projection = glm::perspective(
         glm::radians(cam.GetFov()),
         static_cast<float>(AppState::Get().GetViewport()->GetWidth()) / static_cast<float>(AppState::Get().GetViewport()->GetHeight()),
         AppState::Get().GetNearPlane(),
         AppState::Get().GetFarPlane());
 
-    for (auto& obj : objects) {
-        ModelView = cam.GetViewMatrix() * obj->GetModelMatrix();
-        MVP = projection * ModelView;
+    for (auto& obj : m_objects) {
+        model_view = cam.GetViewMatrix() * obj->GetModelMatrix();
+        mvp = projection * model_view;
 
         for (Material* mat : obj->GetAllMaterials()) {
-            mat->SetUniform("mvp", MVP);
+            mat->SetUniform("mvp", mvp);
             mat->SetUniform("model", obj->GetModelMatrix());
             mat->SetUniform("camera_position", cam.GetPosition());
         }
@@ -142,11 +139,11 @@ void SceneCubemap::OnRender()
 
     // Optimization: Rendering skybox after the scene is done so fragments covered by the scene doesn't need to be re-rendered.
     glm::mat4 view = glm::mat4(glm::mat3(cam.GetViewMatrix())); // removes translation
-    MVP = projection * view;
-    skybox_material->SetUniform("mvp", MVP);
+    mvp = projection * view;
+    m_skybox_material->SetUniform("mvp", mvp);
 
     Renderer::Get().SetDepthFunction(TestingFunc::LEQUAL);
-    Renderer::Get().Draw(*skybox_va, static_cast<int>(skybox_verts.size()), skybox_material.get());
+    Renderer::Get().Draw(*m_skybox_vao, static_cast<int>(skybox_verts.size()), m_skybox_material.get());
     Renderer::Get().SetDepthFunction(TestingFunc::LESS);
 }
 
@@ -169,48 +166,48 @@ void SceneCubemap::ConstructScene()
     auto box2 = std::make_unique<Model>("resources/models/box.fbx");
     box2->SetLocation({1.5f, 0.0f, 0.0f});
 
-    floor_material = std::make_shared<Material>(OBJ_VERT_PATH, OBJ_FRAG_PATH);
-    floor_material->AddTexture2D("resources/textures/metal.png", "material.diffuse");
+    m_floor_material = std::make_shared<Material>(k_obj_vert_path, k_obj_frag_path);
+    m_floor_material->AddTexture2D("resources/textures/metal.png", "material.diffuse");
 
-    box_material = std::make_shared<Material>(OBJ_VERT_PATH, OBJ_FRAG_PATH);
-    box_material->AddTexture2D("resources/textures/container.jpg", "material.diffuse");
+    m_box_material = std::make_shared<Material>(k_obj_vert_path, k_obj_frag_path);
+    m_box_material->AddTexture2D("resources/textures/container.jpg", "material.diffuse");
 
-    floor->SetMaterialSlot(0, floor_material);
-    box1->SetMaterialSlot(0, box_material);
-    box2->SetMaterialSlot(0, box_material);
+    floor->SetMaterialSlot(0, m_floor_material);
+    box1->SetMaterialSlot(0, m_box_material);
+    box2->SetMaterialSlot(0, m_box_material);
 
-    objects.push_back(std::move(floor));
-    objects.push_back(std::move(box1));
-    objects.push_back(std::move(box2));
+    m_objects.push_back(std::move(floor));
+    m_objects.push_back(std::move(box1));
+    m_objects.push_back(std::move(box2));
 
-    reflection_material = std::make_shared<Material>(REFLECTION_VERT_PATH, REFLECTION_FRAG_PATH);
-    reflection_material->AddTexture("cubemap", cubemap);
+    m_reflection_material = std::make_shared<Material>(k_reflection_vert_path, k_reflection_frag_path);
+    m_reflection_material->AddTexture("cubemap", m_cubemap);
 
-    refraction_material = std::make_shared<Material>(REFRACTION_VERT_PATH, REFRACTION_FRAG_PATH);
-    refraction_material->AddTexture("cubemap", cubemap);
+    m_refraction_material = std::make_shared<Material>(k_refraction_vert_path, k_refraction_frag_path);
+    m_refraction_material->AddTexture("cubemap", m_cubemap);
 }
 
 void SceneCubemap::SetNormalScene() {
 
-    objects[0]->SetMaterialSlot(0, floor_material);
-    for (auto& obj : objects | std::views::drop(1)) {
-        obj->SetMaterialSlot(0, box_material);
+    m_objects[0]->SetMaterialSlot(0, m_floor_material);
+    for (auto& obj : m_objects | std::views::drop(1)) {
+        obj->SetMaterialSlot(0, m_box_material);
     }
 }
 
 void SceneCubemap::SetReflectionScene()
 {
 
-    for (auto& obj : objects) {
-        obj->SetMaterialSlot(0, reflection_material);
+    for (auto& obj : m_objects) {
+        obj->SetMaterialSlot(0, m_reflection_material);
     }
 }
 
 void SceneCubemap::SetRefractionScene()
 {
 
-    for (auto& obj : objects) {
-        obj->SetMaterialSlot(0, refraction_material);
+    for (auto& obj : m_objects) {
+        obj->SetMaterialSlot(0, m_refraction_material);
     }
 }
 

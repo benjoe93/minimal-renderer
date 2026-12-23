@@ -11,12 +11,12 @@ class Shader;
 class SceneTextures : public Scene
 {
 private:
-    std::unique_ptr<Shader> shader;
-    unsigned int VBO;
-    unsigned int VAO;
-    unsigned int EBO;
+    std::unique_ptr<Shader> m_shader;
+    unsigned int m_vbo;
+    unsigned int m_vao;
+    unsigned int m_ebo;
 
-    unsigned int tex1, tex2;
+    unsigned int m_tex1, m_tex2;
 
 public:
     SceneTextures();

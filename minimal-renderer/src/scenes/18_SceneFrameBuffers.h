@@ -11,17 +11,17 @@ class RenderTarget;
 class SceneFramebuffer: public Scene
 {
 private:
-    std::unique_ptr<Framebuffer> framebuffer;
+    std::unique_ptr<Framebuffer> m_framebuffer;
 
-    std::vector<std::unique_ptr<Model>> objects;
-    std::unique_ptr<Model> quad_normal;
-    std::unique_ptr<Model> quad_negative;
-    std::unique_ptr<Model> quad_grayscale;
-    std::unique_ptr<Model> quad_blur;
-    std::unique_ptr<Model> quad_sharpen;
-    std::unique_ptr<Model> quad_edge;
+    std::vector<std::unique_ptr<Model>> m_objects;
+    std::unique_ptr<Model> m_quad_normal;
+    std::unique_ptr<Model> m_quad_negative;
+    std::unique_ptr<Model> m_quad_grayscale;
+    std::unique_ptr<Model> m_quad_blur;
+    std::unique_ptr<Model> m_quad_sharpen;
+    std::unique_ptr<Model> m_quad_edge;
 
-    std::shared_ptr<Material> quad_material;
+    std::shared_ptr<Material> m_quad_material;
 
 public:
     SceneFramebuffer();

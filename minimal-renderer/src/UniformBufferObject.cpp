@@ -4,7 +4,7 @@
 
 constexpr Log::Group k_log_uniform_buffer{"UniformBuffer"};
 
-UniformBufferObj::UniformBufferObj(GLsizeiptr size)
+UniformBufferObject::UniformBufferObject(GLsizeiptr size)
     : m_renderer_id(0), m_size(size)
 {
     GLCall(glGenBuffers(1, &m_renderer_id));
@@ -13,7 +13,7 @@ UniformBufferObj::UniformBufferObj(GLsizeiptr size)
     Unbind();
 }
 
-UniformBufferObj::~UniformBufferObj()
+UniformBufferObject::~UniformBufferObject()
 {
     if (m_renderer_id != 0)
     {
@@ -21,7 +21,7 @@ UniformBufferObj::~UniformBufferObj()
     }
 }
 
-UniformBufferObj::UniformBufferObj(UniformBufferObj&& other) noexcept
+UniformBufferObject::UniformBufferObject(UniformBufferObject&& other) noexcept
     : m_renderer_id(other.m_renderer_id),
       m_size(other.m_size)
 {
@@ -29,7 +29,7 @@ UniformBufferObj::UniformBufferObj(UniformBufferObj&& other) noexcept
     other.m_size = 0;
 }
 
-UniformBufferObj& UniformBufferObj::operator=(UniformBufferObj&& other) noexcept
+UniformBufferObject& UniformBufferObject::operator=(UniformBufferObject&& other) noexcept
 {
     if (this != &other)
     {
@@ -49,22 +49,22 @@ UniformBufferObj& UniformBufferObj::operator=(UniformBufferObj&& other) noexcept
     return *this;
 }
 
-void UniformBufferObj::Bind() const
+void UniformBufferObject::Bind() const
 {
     GLCall(glBindBuffer(GL_UNIFORM_BUFFER, m_renderer_id));
 }
 
-void UniformBufferObj::Unbind() const
+void UniformBufferObject::Unbind() const
 {
     GLCall(glBindBuffer(GL_UNIFORM_BUFFER, 0));
 }
 
-void UniformBufferObj::SetRange(GLuint idx, GLintptr offset, GLsizeiptr size) const
+void UniformBufferObject::SetRange(GLuint idx, GLintptr offset, GLsizeiptr size) const
 {
     GLCall(glBindBufferRange(GL_UNIFORM_BUFFER, idx, m_renderer_id, offset, size));
 }
 
-void UniformBufferObj::StoreData(GLintptr offset, GLsizeiptr size, const void* data) const
+void UniformBufferObject::StoreData(GLintptr offset, GLsizeiptr size, const void* data) const
 {
     if (offset + size > m_size)
     {

@@ -20,26 +20,26 @@ struct LightData
 class SceneMultipleLights : public Scene
 {
 private:
-    std::unique_ptr<VertexArray>                object_va;
-    std::unique_ptr<VertexBuffer>               object_vb;
-    std::unique_ptr<IndexBuffer>                object_ib;
-    std::vector<std::shared_ptr<Material> > object_materials;
+    std::unique_ptr<VertexArray>                m_object_vao;
+    std::unique_ptr<VertexBuffer>               m_object_vbo;
+    std::unique_ptr<IndexBuffer>                m_object_ebo;
+    std::vector<std::shared_ptr<Material> > m_object_materials;
 
-    std::unique_ptr<DirectionalLight>           directional_light;
-    std::vector<std::unique_ptr<PointLight>>    point_lights;
-    std::unique_ptr<SpotLight>                  spot_light;
+    std::unique_ptr<DirectionalLight>           m_directional_light;
+    std::vector<std::unique_ptr<PointLight>>    m_point_lights;
+    std::unique_ptr<SpotLight>                  m_spot_light;
 
-    float background_color[3] = { 0.18f,  0.23f, 0.24f };
-    float object_color[3] = { 1.0f,  0.5f, 0.31f };
+    float m_background_color[3] = { 0.18f,  0.23f, 0.24f };
+    float m_object_color[3] = { 1.0f,  0.5f, 0.31f };
 
-    float light_color[3] = { 1.0f,  1.0f, 1.0f };
-    float dir_light_direction[3] = { 0.0f, -1.0f, 0.0f };
-    std::vector<LightData> ptl_data;
+    float m_light_color[3] = { 1.0f,  1.0f, 1.0f };
+    float m_dir_light_direction[3] = { 0.0f, -1.0f, 0.0f };
+    std::vector<LightData> m_ptl_data;
 
 public:
     SceneMultipleLights();
 
-    static std::string StaticName() { return "12_MulipleLights"; }
+    static std::string StaticName() { return "12_MultipleLights"; }
 
     void OnUpdate(double delta_time) override;
     void OnRender() override;

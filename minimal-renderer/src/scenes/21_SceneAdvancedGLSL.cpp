@@ -19,7 +19,7 @@ SceneAdvancedGLSL::SceneAdvancedGLSL()
     : Scene(StaticName())
 {
     // create the buffer
-    m_uniform_buffer = new UniformBufferObj(2 * sizeof(glm::mat4));
+    m_uniform_buffer = new UniformBufferObject(2 * sizeof(glm::mat4));
     // define the range of the buffer that links to a uniform binding point
     m_uniform_buffer->SetRange(0, 0, 2 * sizeof(glm::mat4));
 
@@ -78,7 +78,7 @@ void SceneAdvancedGLSL::OnUpdate(double delta_time)
     Renderer::Get().SetBackgroundColor(glm::vec4(0.1f, 0.1f, 0.1f, 1.0f));
     Camera& cam = AppState::Get().GetActiveCamera();
 
-    glm::mat4 projection, ModelView, MVP, view;
+    glm::mat4 projection, model_view, mvp, view;
     projection = glm::perspective(
         glm::radians(cam.GetFov()),
         static_cast<float>(AppState::Get().GetViewport()->GetWidth()) / static_cast<float>(AppState::Get().GetViewport()->GetHeight()),
@@ -94,8 +94,8 @@ void SceneAdvancedGLSL::OnUpdate(double delta_time)
     // objects
     for (auto& obj : m_objects)
     {
-        ModelView = cam.GetViewMatrix() * obj->GetModelMatrix();
-        MVP = projection * ModelView;
+        model_view = cam.GetViewMatrix() * obj->GetModelMatrix();
+        mvp = projection * model_view;
 
         for (Material* mat : obj->GetAllMaterials()) {
             mat->SetUniform("model", obj->GetModelMatrix());

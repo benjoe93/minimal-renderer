@@ -13,17 +13,17 @@ class Material;
 
 struct Vertex
 {
-    glm::vec3 Position;
-    glm::vec3 Normal;
-    glm::vec2 TexCoords;
+    glm::vec3 position;
+    glm::vec3 normal;
+    glm::vec2 tex_coords;
 };
 
 class Mesh
 {
 private:
-    std::unique_ptr<VertexArray>  m_va;
-    std::unique_ptr<VertexBuffer> m_vb;
-    std::unique_ptr<IndexBuffer>  m_ib;
+    std::unique_ptr<VertexArray>  m_vao;
+    std::unique_ptr<VertexBuffer> m_vbo;
+    std::unique_ptr<IndexBuffer>  m_ebo;
 
     uint32_t m_material_slot_id = 0;
 
@@ -36,9 +36,9 @@ public:
     Mesh(Mesh&&) = default;
     Mesh& operator=(Mesh&&) = default;
 
-    VertexArray& GetVertexArray() const { return *m_va; }
-    VertexBuffer& GetVertexBuffer() const { return *m_vb; }
-    IndexBuffer& GetIndexBuffer() const { return *m_ib; }
+    VertexArray& GetVertexArray() const { return *m_vao; }
+    VertexBuffer& GetVertexBuffer() const { return *m_vbo; }
+    IndexBuffer& GetIndexBuffer() const { return *m_ebo; }
 
     uint32_t GetMaterialSlotId() const { return m_material_slot_id; }
     void SetMaterialSlotId(uint32_t slot_id) { m_material_slot_id = slot_id; }

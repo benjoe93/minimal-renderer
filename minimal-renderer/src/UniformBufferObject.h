@@ -1,23 +1,23 @@
 #pragma once
 #include <glad/glad.h>
 
-class UniformBufferObj
+class UniformBufferObject
 {
 private:
     GLuint m_renderer_id;
     GLsizeiptr m_size;
 
 public:
-    UniformBufferObj(GLsizeiptr size);
-    ~UniformBufferObj();
+    UniformBufferObject(GLsizeiptr size);
+    ~UniformBufferObject();
 
     // Prevent copying
-    UniformBufferObj(const UniformBufferObj&) = delete;
-    UniformBufferObj& operator=(const UniformBufferObj&) = delete;
+    UniformBufferObject(const UniformBufferObject&) = delete;
+    UniformBufferObject& operator=(const UniformBufferObject&) = delete;
 
     // Allow moving
-    UniformBufferObj(UniformBufferObj&& other) noexcept;
-    UniformBufferObj& operator=(UniformBufferObj&& other) noexcept;
+    UniformBufferObject(UniformBufferObject&& other) noexcept;
+    UniformBufferObject& operator=(UniformBufferObject&& other) noexcept;
 
     void Bind() const;
     void Unbind() const;
@@ -49,6 +49,6 @@ public:
         StoreData(offset, sizeof(T), &data);
     }
 
-    GLuint GetID() const { return m_renderer_id; }
+    GLuint GetId() const { return m_renderer_id; }
     GLsizeiptr GetSize() const { return m_size; }
 };

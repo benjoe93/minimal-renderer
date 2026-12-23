@@ -11,20 +11,20 @@ class IndexBuffer;
 class SceneLightCasters: public Scene
 {
 private:
-    std::unique_ptr<VertexArray>            object_va;
-    std::unique_ptr<VertexBuffer>           object_vb;
-    std::unique_ptr<IndexBuffer>            object_ib;
-    std::vector<std::shared_ptr<Material> > object_materials;
+    std::unique_ptr<VertexArray>            m_object_vao;
+    std::unique_ptr<VertexBuffer>           m_object_vbo;
+    std::unique_ptr<IndexBuffer>            m_object_ebo;
+    std::vector<std::shared_ptr<Material> > m_object_materials;
 
-    std::unique_ptr<VertexArray>    light_va;
-    std::unique_ptr<VertexBuffer>   light_vb;
-    std::unique_ptr<IndexBuffer>    light_ib;
-    std::shared_ptr<Material> light_material;
+    std::unique_ptr<VertexArray>    m_light_vao;
+    std::unique_ptr<VertexBuffer>   m_light_vbo;
+    std::unique_ptr<IndexBuffer>    m_light_ebo;
+    std::shared_ptr<Material> m_light_material;
 
-    float object_color[3]   = { 1.0f, 0.5f, 0.31f };
+    float m_object_color[3]   = { 1.0f, 0.5f, 0.31f };
 
-    float light_color[3]    = { 1.0f, 1.0f, 1.0f };
-    float light_position[3] = { 1.2f, 1.0f, 2.0f };
+    float m_light_color[3]    = { 1.0f, 1.0f, 1.0f };
+    float m_light_position[3] = { 1.2f, 1.0f, 2.0f };
 
 public:
     SceneLightCasters();

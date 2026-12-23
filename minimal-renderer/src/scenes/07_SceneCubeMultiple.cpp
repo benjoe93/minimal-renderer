@@ -93,26 +93,26 @@ SceneCubeMultiple::SceneCubeMultiple()
     Renderer::Get().SetBackgroundColor({ 0.2f, 0.3f, 0.3f, 1.0f });
 
     // material setup
-    material = std::make_shared<Material>("resources/shaders/00_GettingStarted/default.vert",
+    m_material = std::make_shared<Material>("resources/shaders/00_GettingStarted/default.vert",
                                           "resources/shaders/00_GettingStarted/default.frag");
-    material->AddTexture2D("resources/textures/container.jpg", "texture_1");
-    material->AddTexture2D("resources/textures/awesomeface.png", "texture_2");
+    m_material->AddTexture2D("resources/textures/container.jpg", "texture_1");
+    m_material->AddTexture2D("resources/textures/awesomeface.png", "texture_2");
 
     // geometry setup
-    va = std::make_unique<VertexArray>();
-    va->Bind();
+    m_vao = std::make_unique<VertexArray>();
+    m_vao->Bind();
 
     unsigned int size = 36 * 8 * sizeof(float);
-    vb = std::make_unique<VertexBuffer>(k_vertices, size);
-    vb->Bind();
-    ib = std::make_unique<IndexBuffer>(k_indices, 36);
+    m_vbo = std::make_unique<VertexBuffer>(k_vertices, size);
+    m_vbo->Bind();
+    m_ebo = std::make_unique<IndexBuffer>(k_indices, 36);
 
-    va->SetLayout(*vb, 0, 3, GL_FLOAT, GL_FALSE, 8 * sizeof(float), nullptr);                                // vertex position
-    va->SetLayout(*vb, 1, 2, GL_FLOAT, GL_FALSE, 8 * sizeof(float), reinterpret_cast<void *>(3 * sizeof(float)));  // uv coords
-    va->SetLayout(*vb, 2, 3, GL_FLOAT, GL_FALSE, 8 * sizeof(float), reinterpret_cast<void *>(5 * sizeof(float)));  // vertex color
+    m_vao->SetLayout(*m_vbo, 0, 3, GL_FLOAT, GL_FALSE, 8 * sizeof(float), nullptr);                                // vertex position
+    m_vao->SetLayout(*m_vbo, 1, 2, GL_FLOAT, GL_FALSE, 8 * sizeof(float), reinterpret_cast<void *>(3 * sizeof(float)));  // uv coords
+    m_vao->SetLayout(*m_vbo, 2, 3, GL_FLOAT, GL_FALSE, 8 * sizeof(float), reinterpret_cast<void *>(5 * sizeof(float)));  // vertex color
 
-    vb->Unbind();
-    va->Unbind();
+    m_vbo->Unbind();
+    m_vao->Unbind();
 }
 
 void SceneCubeMultiple::OnRender()
@@ -133,12 +133,12 @@ void SceneCubeMultiple::OnRender()
         const float rotation = i * 20.0f;
         model = glm::rotate(model, glm::radians(rotation), glm::vec3(1.0f, 0.3f, 0.5f));
 
-        material->SetUniform("model", model);
-        material->SetUniform("view", AppState::Get().GetActiveCamera().GetViewMatrix());
-        material->SetUniform("projection", projection);
+        m_material->SetUniform("model", model);
+        m_material->SetUniform("view", AppState::Get().GetActiveCamera().GetViewMatrix());
+        m_material->SetUniform("projection", projection);
 
         // draw first triangle
-        Renderer::Get().Draw(*va, *ib , material.get());
+        Renderer::Get().Draw(*m_vao, *m_ebo , m_material.get());
     }
 }
 

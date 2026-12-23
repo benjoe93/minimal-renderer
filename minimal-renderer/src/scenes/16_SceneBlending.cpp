@@ -18,14 +18,12 @@
 
 #include "SceneRegistry.h"
 
-#define OBJ_VERT_PATH "resources/shaders/03_AdvancedOpenGL/02_StencilTesting/object.vert"
-#define OBJ_FRAG_PATH "resources/shaders/03_AdvancedOpenGL/02_StencilTesting/object.frag"
-
-#define TRANS_VERT_PATH "resources/shaders/03_AdvancedOpenGL/03_Blending/window.vert"
-#define TRANS_FRAG_PATH "resources/shaders/03_AdvancedOpenGL/03_Blending/window.frag"
-
-#define MASK_VERT_PATH "resources/shaders/03_AdvancedOpenGL/03_Blending/grass.vert"
-#define MASK_FRAG_PATH "resources/shaders/03_AdvancedOpenGL/03_Blending/grass.frag"
+constexpr const char* k_obj_vert_path = "resources/shaders/03_AdvancedOpenGL/02_StencilTesting/object.vert";
+constexpr const char* k_obj_frag_path = "resources/shaders/03_AdvancedOpenGL/02_StencilTesting/object.frag";
+constexpr const char* k_trans_vert_path = "resources/shaders/03_AdvancedOpenGL/03_Blending/window.vert";
+constexpr const char* k_trans_frag_path = "resources/shaders/03_AdvancedOpenGL/03_Blending/window.frag";
+constexpr const char* k_mask_vert_path = "resources/shaders/03_AdvancedOpenGL/03_Blending/grass.vert";
+constexpr const char* k_mask_frag_path = "resources/shaders/03_AdvancedOpenGL/03_Blending/grass.frag";
 
 SceneBlending::SceneBlending()
     : Scene(StaticName())
@@ -51,9 +49,9 @@ SceneBlending::SceneBlending()
     auto box2 = std::make_unique<Model>("resources/models/box.fbx");
     box2->SetLocation({1.5f, 0.0f, 0.0f});
 
-    auto floor_material = std::make_shared<Material>(OBJ_VERT_PATH, OBJ_FRAG_PATH);
+    auto floor_material = std::make_shared<Material>(k_obj_vert_path, k_obj_frag_path);
     floor_material->AddTexture2D("resources/textures/metal.png", "material.diffuse");
-    auto box_material = std::make_shared<Material>(OBJ_VERT_PATH, OBJ_FRAG_PATH);
+    auto box_material = std::make_shared<Material>(k_obj_vert_path, k_obj_frag_path);
     box_material->AddTexture2D("resources/textures/container.jpg", "material.diffuse");
 
     floor->SetMaterialSlot(0, floor_material);
@@ -65,7 +63,7 @@ SceneBlending::SceneBlending()
     m_objects.push_back(std::move(box2));
 
     // windows
-    auto window_material = std::make_shared<Material>(TRANS_VERT_PATH, TRANS_FRAG_PATH);
+    auto window_material = std::make_shared<Material>(k_trans_vert_path, k_trans_frag_path);
     window_material->AddTexture2D("resources/textures/window.png", "material.diffuse");
 
     for (auto location : m_window_loc)
@@ -79,7 +77,7 @@ SceneBlending::SceneBlending()
     }
 
     // grass
-    auto grass_material = std::make_shared<Material>(MASK_VERT_PATH, MASK_FRAG_PATH);
+    auto grass_material = std::make_shared<Material>(k_mask_vert_path, k_mask_frag_path);
     auto grass_tex = ResourceManager::Get().GetTexture2D("resources/textures/grass.png", true);
     grass_tex->SetWrappingHorizontal(GL_CLAMP_TO_EDGE);
     grass_tex->SetWrappingVertical(GL_CLAMP_TO_EDGE);
@@ -111,7 +109,7 @@ void SceneBlending::OnRender()
     }
 
     Camera& cam = AppState::Get().GetActiveCamera();
-    glm::mat4 projection, ModelView, MVP;
+    glm::mat4 projection, model_view, mvp;
     projection = glm::perspective(
         glm::radians(cam.GetFov()),
         static_cast<float>(AppState::Get().GetViewport()->GetWidth()) / static_cast<float>(AppState::Get().GetViewport()->GetHeight()),
@@ -120,11 +118,11 @@ void SceneBlending::OnRender()
     );
 
     for (auto& obj : m_objects) {
-        ModelView = cam.GetViewMatrix() * obj->GetModelMatrix();
-        MVP = projection * ModelView;
+        model_view = cam.GetViewMatrix() * obj->GetModelMatrix();
+        mvp = projection * model_view;
 
         for (auto mat : obj->GetAllMaterials()) {
-            mat->SetUniform("mvp", MVP);
+            mat->SetUniform("mvp", mvp);
         }
 
         Renderer::Get().Draw(*obj);
@@ -132,11 +130,11 @@ void SceneBlending::OnRender()
 
     // render object in reverse distance order
     for (auto obj : sorted | std::views::values | std::views::reverse) {
-        ModelView = cam.GetViewMatrix() * obj->GetModelMatrix();
-        MVP = projection * ModelView;
+        model_view = cam.GetViewMatrix() * obj->GetModelMatrix();
+        mvp = projection * model_view;
 
         for (auto mat : obj->GetAllMaterials()) {
-            mat->SetUniform("mvp", MVP);
+            mat->SetUniform("mvp", mvp);
         }
 
         Renderer::Get().Draw(*obj);

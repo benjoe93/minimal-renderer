@@ -41,7 +41,7 @@ namespace Log {
         }
     }
 
-    inline Level LogLevel = Level::TRACE;
+    inline Level log_level = Level::TRACE;
 
     void Add(const Entry& entry);
 
@@ -54,13 +54,13 @@ namespace Log {
 
     template<class... Args>
     void Add(Level level, const Group& group, std::format_string<Args...> fmt, Args&&... args) {
-        if (level < LogLevel) return;
+        if (level < log_level) return;
         Add(level, group, std::format(fmt, std::forward<Args>(args)...));
     }
 
     template<class... Args>
     void Add(Level level, std::format_string<Args...> fmt, Args &&... args) {
-        if (level < LogLevel) return;
+        if (level < log_level) return;
         Add(level, k_log_general, std::format(fmt, std::forward<Args>(args)...));
     }
 

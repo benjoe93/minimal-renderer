@@ -11,7 +11,7 @@ class IndexBuffer;
 class SceneFaceCulling : public Scene
 {
 private:
-    std::vector<std::unique_ptr<Model>> objects;
+    std::vector<std::unique_ptr<Model>> m_objects;
 
 public:
     SceneFaceCulling();

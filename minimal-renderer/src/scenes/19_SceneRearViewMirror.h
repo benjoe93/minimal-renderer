@@ -11,12 +11,12 @@ class RenderTarget;
 class SceneRearViewMirror : public Scene
 {
 private:
-    std::unique_ptr<Framebuffer> framebuffer;
+    std::unique_ptr<Framebuffer> m_framebuffer;
 
-    std::vector<std::unique_ptr<Model>> objects;
-    std::unique_ptr<Model> quad;
+    std::vector<std::unique_ptr<Model>> m_objects;
+    std::unique_ptr<Model> m_quad;
 
-    std::shared_ptr<Material> quad_material;
+    std::shared_ptr<Material> m_quad_material;
 
 public:
     SceneRearViewMirror();

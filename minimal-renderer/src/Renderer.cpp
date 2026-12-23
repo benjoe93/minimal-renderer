@@ -50,15 +50,15 @@ void Renderer::Tick(double current_time) {
 }
 
 #pragma region DrawFunctions
-void Renderer::Draw(const VertexArray &va, const IndexBuffer &ib, Material *material) const {
+void Renderer::Draw(const VertexArray &vao, const IndexBuffer &ebo, Material *material) const {
     material->Bind();
-    va.Bind();
-    GLCall(glDrawElements(GL_TRIANGLES, static_cast<GLsizei>(ib.GetCount()), GL_UNSIGNED_INT, nullptr));
+    vao.Bind();
+    GLCall(glDrawElements(GL_TRIANGLES, static_cast<GLsizei>(ebo.GetCount()), GL_UNSIGNED_INT, nullptr));
 }
 
-void Renderer::Draw(const VertexArray &va, int count, Material *material) const {
+void Renderer::Draw(const VertexArray &vao, int count, Material *material) const {
     material->Bind();
-    va.Bind();
+    vao.Bind();
     GLCall(glDrawArrays(GL_TRIANGLES, 0, count));
 }
 

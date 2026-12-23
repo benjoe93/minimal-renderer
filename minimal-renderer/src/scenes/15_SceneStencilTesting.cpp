@@ -14,11 +14,10 @@
 
 #include "SceneRegistry.h"
 
-#define OBJ_VERT_PATH "resources/shaders/03_AdvancedOpenGL/02_StencilTesting/object.vert"
-#define OBJ_FRAG_PATH "resources/shaders/03_AdvancedOpenGL/02_StencilTesting/object.frag"
-
-#define STENCIL_VERT_PATH "resources/shaders/03_AdvancedOpenGL/02_StencilTesting/stencil_test.vert"
-#define STENCIL_FRAG_PATH "resources/shaders/03_AdvancedOpenGL/02_StencilTesting/stencil_test.frag"
+constexpr const char* k_obj_vert_path = "resources/shaders/03_AdvancedOpenGL/02_StencilTesting/object.vert";
+constexpr const char* k_obj_frag_path = "resources/shaders/03_AdvancedOpenGL/02_StencilTesting/object.frag";
+constexpr const char* k_stencil_vert_path = "resources/shaders/03_AdvancedOpenGL/02_StencilTesting/stencil_test.vert";
+constexpr const char* k_stencil_frag_path = "resources/shaders/03_AdvancedOpenGL/02_StencilTesting/stencil_test.frag";
 
 
 SceneStencilTesting::SceneStencilTesting()
@@ -42,19 +41,19 @@ SceneStencilTesting::SceneStencilTesting()
     auto box2 = std::make_unique<Model>("resources/models/box.fbx");
     box2->SetLocation({1.5f, 0.0f, 0.0f});
 
-    auto floor_material = std::make_shared<Material>(OBJ_VERT_PATH, OBJ_FRAG_PATH);
+    auto floor_material = std::make_shared<Material>(k_obj_vert_path, k_obj_frag_path);
     floor_material->AddTexture2D("resources/textures/metal.png", "material.diffuse");
 
-    auto box_material = std::make_shared<Material>(OBJ_VERT_PATH, OBJ_FRAG_PATH);
+    auto box_material = std::make_shared<Material>(k_obj_vert_path, k_obj_frag_path);
     box_material->AddTexture2D("resources/textures/container.jpg", "material.diffuse");
 
     floor->SetMaterialSlot(0, floor_material);
     box1->SetMaterialSlot(0, box_material);
     box2->SetMaterialSlot(0, box_material);
 
-    objects.push_back(std::move(floor));
-    objects.push_back(std::move(box1));
-    objects.push_back(std::move(box2));
+    m_objects.push_back(std::move(floor));
+    m_objects.push_back(std::move(box1));
+    m_objects.push_back(std::move(box2));
 
     // boxes for the outline
     auto outline_box1 = std::make_unique<Model>("resources/models/box.fbx");
@@ -64,12 +63,12 @@ SceneStencilTesting::SceneStencilTesting()
     outline_box2->SetLocation({1.5f, 0.0f, 0.0f});
     outline_box2->SetScale(glm::vec3(1.1f));
 
-    outline_objects.push_back(std::move(outline_box1));
-    outline_objects.push_back(std::move(outline_box2));
+    m_outline_objects.push_back(std::move(outline_box1));
+    m_outline_objects.push_back(std::move(outline_box2));
 
-    auto outline_mat = std::make_shared<Material>(STENCIL_VERT_PATH, STENCIL_FRAG_PATH);
+    auto outline_mat = std::make_shared<Material>(k_stencil_vert_path, k_stencil_frag_path);
 
-    for (auto& obj : outline_objects) {
+    for (auto& obj : m_outline_objects) {
         obj->SetMaterialSlot(0, outline_mat);
     }
 }
@@ -83,7 +82,7 @@ void SceneStencilTesting::OnRender()
 {
     Camera& cam = AppState::Get().GetActiveCamera();
 
-    glm::mat4 projection, model, ModelView, MVP;
+    glm::mat4 projection, model, model_view, mvp;
     projection = glm::perspective(
         glm::radians(
             cam.GetFov()),
@@ -96,27 +95,27 @@ void SceneStencilTesting::OnRender()
     Renderer::Get().SetStencilOperation(StencilOp::KEEP, StencilOp::KEEP, StencilOp::REPLACE);
     Renderer::Get().SetStencilMask(0x00);
 
-    model = objects[0]->GetModelMatrix();
-    ModelView = cam.GetViewMatrix() * model;
-    MVP = projection * ModelView;
+    model = m_objects[0]->GetModelMatrix();
+    model_view = cam.GetViewMatrix() * model;
+    mvp = projection * model_view;
 
-    for (auto& mat : objects[0]->GetAllMaterials()) {
+    for (auto& mat : m_objects[0]->GetAllMaterials()) {
         mat->SetUniform("model", model);
-        mat->SetUniform("mvp", MVP);
+        mat->SetUniform("mvp", mvp);
     }
-    Renderer::Get().Draw(*objects[0]);
+    Renderer::Get().Draw(*m_objects[0]);
 
     // Draw boxes
     Renderer::Get().SetStencilFunction(TestingFunc::ALWAYS, 1, 0xFF);
     Renderer::Get().SetStencilMask(0xFF);
-    for (auto& obj : objects | std::views::drop(1)) {
+    for (auto& obj : m_objects | std::views::drop(1)) {
         model = obj->GetModelMatrix();
-        ModelView = cam.GetViewMatrix() * model;
-        MVP = projection * ModelView;
+        model_view = cam.GetViewMatrix() * model;
+        mvp = projection * model_view;
 
         for (auto& mat : obj->GetAllMaterials()) {
             mat->SetUniform("model", model);
-            mat->SetUniform("mvp", MVP);
+            mat->SetUniform("mvp", mvp);
         }
 
         Renderer::Get().Draw(*obj);
@@ -127,14 +126,14 @@ void SceneStencilTesting::OnRender()
     Renderer::Get().SetStencilMask(0x00);
     Renderer::Get().SetDepthTest(false);
 
-    for (auto& obj : outline_objects) {
+    for (auto& obj : m_outline_objects) {
         model = obj->GetModelMatrix();
-        ModelView = cam.GetViewMatrix() * model;
-        MVP = projection * ModelView;
+        model_view = cam.GetViewMatrix() * model;
+        mvp = projection * model_view;
 
         for (auto& mat : obj->GetAllMaterials()) {
             mat->SetUniform("model", model);
-            mat->SetUniform("mvp", MVP);
+            mat->SetUniform("mvp", mvp);
         }
 
         Renderer::Get().Draw(*obj);

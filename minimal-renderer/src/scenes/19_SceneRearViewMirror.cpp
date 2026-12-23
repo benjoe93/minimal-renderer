@@ -16,8 +16,8 @@
 
 #include "SceneRegistry.h"
 
-#define OBJ_VERT_PATH "resources/shaders/03_AdvancedOpenGL/02_StencilTesting/object.vert"
-#define OBJ_FRAG_PATH "resources/shaders/03_AdvancedOpenGL/02_StencilTesting/object.frag"
+constexpr const char* k_obj_vert_path = "resources/shaders/03_AdvancedOpenGL/02_StencilTesting/object.vert";
+constexpr const char* k_obj_frag_path = "resources/shaders/03_AdvancedOpenGL/02_StencilTesting/object.frag";
 
 static std::vector<Vertex> verts = {
            // positions          // normals          // texCoords
@@ -35,10 +35,10 @@ SceneRearViewMirror::SceneRearViewMirror()
     : Scene(StaticName())
 {
     // framebuffer configuration
-    framebuffer = std::make_unique<Framebuffer>();
+    m_framebuffer = std::make_unique<Framebuffer>();
 
     // create a color attachment texture
-    framebuffer->AttachRenderTarget(
+    m_framebuffer->AttachRenderTarget(
         AttachmentTarget::COLOR0,
         AppState::Get().GetViewport()->GetWidth(),
         AppState::Get().GetViewport()->GetHeight(),
@@ -46,30 +46,30 @@ SceneRearViewMirror::SceneRearViewMirror()
     );
 
     // create a renderbuffer object for depth and stencil attachment (we won't be sampling these)
-    framebuffer->AttachRenderBuffer(
+    m_framebuffer->AttachRenderBuffer(
         AttachmentTarget::DEPTH_STENCIL,
         AppState::Get().GetViewport()->GetWidth(),
         AppState::Get().GetViewport()->GetHeight()
     );
     
     // unbind to prevent accidental renders
-    framebuffer->Unbind();
+    m_framebuffer->Unbind();
 
     // create mesh list
     std::vector<std::unique_ptr<Mesh>> meshes;
     meshes.push_back(std::make_unique<Mesh>(verts, indices));
 
-    quad = std::make_unique<Model>(
+    m_quad = std::make_unique<Model>(
         std::move(meshes),
         Transform()
     );
 
-    quad_material = std::make_shared<Material>(
+    m_quad_material = std::make_shared<Material>(
         "resources/shaders/03_AdvancedOpenGL/04_Framebuffer/framebuffer.vert",
         "resources/shaders/03_AdvancedOpenGL/04_Framebuffer/mirror.frag"
     );
-    quad_material->AddTexture("screenTexture", framebuffer->GetRenderTarget(AttachmentTarget::COLOR0));
-    quad->SetMaterialSlot(0, quad_material);
+    m_quad_material->AddTexture("screenTexture", m_framebuffer->GetRenderTarget(AttachmentTarget::COLOR0));
+    m_quad->SetMaterialSlot(0, m_quad_material);
 
     ConstructScene();
 }
@@ -83,7 +83,7 @@ void SceneRearViewMirror::OnRender()
 {
     Camera& cam = AppState::Get().GetActiveCamera();
 
-    glm::mat4 projection, ModelView, MVP;
+    glm::mat4 projection, model_view, mvp;
     projection = glm::perspective(
         glm::radians(cam.GetFov()),
         static_cast<float>(AppState::Get().GetViewport()->GetWidth()) / static_cast<float>(AppState::Get().GetViewport()->GetHeight()),
@@ -91,26 +91,26 @@ void SceneRearViewMirror::OnRender()
         AppState::Get().GetFarPlane()
     );
 
-    framebuffer->Resize(
+    m_framebuffer->Resize(
         AppState::Get().GetViewport()->GetWidth(),
         AppState::Get().GetViewport()->GetHeight()
     );
 
     // first pass
-    framebuffer->Bind();
+    m_framebuffer->Bind();
     Renderer::Get().Clear();
     Renderer::Get().SetDepthTest(true);
 
     cam.AddYaw(180.0f);
-    for (auto& obj : objects)
+    for (auto& obj : m_objects)
     {
-        ModelView = cam.GetViewMatrix() * obj->GetModelMatrix();
-        MVP = projection * ModelView;
+        model_view = cam.GetViewMatrix() * obj->GetModelMatrix();
+        mvp = projection * model_view;
 
         for (auto& mesh : obj->GetMeshes()) {
             Material* material = obj->GetMaterialForMesh(mesh.get());
             if (material) {
-                material->SetUniform("mvp", MVP);
+                material->SetUniform("mvp", mvp);
             }
         }
 
@@ -122,22 +122,22 @@ void SceneRearViewMirror::OnRender()
     Renderer::Get().Clear();
 
     cam.AddYaw(-180.0f);
-    for (auto& obj : objects)
+    for (auto& obj : m_objects)
     {
-        ModelView = cam.GetViewMatrix() * obj->GetModelMatrix();
-        MVP = projection * ModelView;
+        model_view = cam.GetViewMatrix() * obj->GetModelMatrix();
+        mvp = projection * model_view;
 
         for (auto& mesh : obj->GetMeshes()) {
             Material* material = obj->GetMaterialForMesh(mesh.get());
             if (material) {
-                material->SetUniform("mvp", MVP);
+                material->SetUniform("mvp", mvp);
             }
         }
         Renderer::Get().Draw(*obj);
     }
 
     Renderer::Get().SetDepthTest(false);
-    Renderer::Get().Draw(*quad);
+    Renderer::Get().Draw(*m_quad);
 }
 
 void SceneRearViewMirror::OnImGuiRender() { }
@@ -152,18 +152,18 @@ void SceneRearViewMirror::ConstructScene()
     auto box2 = std::make_unique<Model>("resources/models/box.fbx");
     box2->SetLocation({1.5f, 0.0f, 0.0f});
 
-    auto floor_material = std::make_shared<Material>(OBJ_VERT_PATH, OBJ_FRAG_PATH);
+    auto floor_material = std::make_shared<Material>(k_obj_vert_path, k_obj_frag_path);
     floor_material->AddTexture2D("resources/textures/metal.png", "material.diffuse");
-    auto box_material = std::make_shared<Material>(OBJ_VERT_PATH, OBJ_FRAG_PATH);
+    auto box_material = std::make_shared<Material>(k_obj_vert_path, k_obj_frag_path);
     box_material->AddTexture2D("resources/textures/container.jpg", "material.diffuse");
 
     floor->SetMaterialSlot(0, floor_material);
     box1->SetMaterialSlot(0, box_material);
     box2->SetMaterialSlot(0, box_material);
 
-    objects.push_back(std::move(floor));
-    objects.push_back(std::move(box1));
-    objects.push_back(std::move(box2));
+    m_objects.push_back(std::move(floor));
+    m_objects.push_back(std::move(box1));
+    m_objects.push_back(std::move(box2));
 }
 
 REGISTER_SCENE(SceneRearViewMirror);

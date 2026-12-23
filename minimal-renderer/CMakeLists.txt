@@ -36,7 +36,7 @@ set(SCENE_SOURCES
     "src/scenes/20_SceneCubemap.cpp"
     "src/scenes/21_SceneAdvancedGLSL.cpp"
     # "src/scenes/22_SceneGeometryShader.cpp"
-    # "src/scenes/_SceneEmpty.cpp"  # Template - not compiled
+    # "src/scenes/SceneTemplate.cpp"  # Template - not compiled
 )
 
 file(GLOB VENDOR_SOURCES
@@ -74,7 +74,7 @@ set(SCENE_HEADERS
     "src/scenes/20_SceneCubemap.h"
     "src/scenes/21_SceneAdvancedGLSL.h"
     "src/scenes/22_SceneGeometryShader.h"
-    # "src/scenes/_SceneEmpty.h"  # Template - not compiled
+    # "src/scenes/SceneTemplate.h"  # Template - not compiled
 )
 
 file(GLOB VENDOR_HEADERS

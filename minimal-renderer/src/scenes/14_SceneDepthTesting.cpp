@@ -12,11 +12,10 @@
 
 #include "SceneRegistry.h"
 
-#define PLANE_PATH "resources/models/plane.fbx"
-#define BOX_PATH "resources/models/box.fbx"
-
-#define OBJ_VERT_PATH "resources/shaders/03_AdvancedOpenGL/02_StencilTesting/object.vert"
-#define OBJ_FRAG_PATH "resources/shaders/03_AdvancedOpenGL/02_StencilTesting/object.frag"
+constexpr const char* k_plane_path = "resources/models/plane.fbx";
+constexpr const char* k_box_path = "resources/models/box.fbx";
+constexpr const char* k_obj_vert_path = "resources/shaders/03_AdvancedOpenGL/02_StencilTesting/object.vert";
+constexpr const char* k_obj_frag_path = "resources/shaders/03_AdvancedOpenGL/02_StencilTesting/object.frag";
 
 SceneDepthTesting::SceneDepthTesting()
     : Scene(StaticName())
@@ -26,28 +25,28 @@ SceneDepthTesting::SceneDepthTesting()
     Camera& camera = AppState::Get().GetActiveCamera();
 
     // geometry setup
-    auto floor = std::make_unique<Model>(PLANE_PATH);
+    auto floor = std::make_unique<Model>(k_plane_path);
     floor->SetLocation({0.0f, -0.5f, 0.0f});
     floor->SetRotation({-90.0f, 0.0f, 0.0f});
 
-    auto box1 = std::make_unique<Model>(BOX_PATH);
+    auto box1 = std::make_unique<Model>(k_box_path);
     box1->SetLocation({-1.5f, 0.0f, -1.0f});
 
-    auto box2 = std::make_unique<Model>(BOX_PATH);
+    auto box2 = std::make_unique<Model>(k_box_path);
     box2->SetLocation({1.5f, 0.0f, 0.0f});
 
-    auto floor_material = std::make_shared<Material>(OBJ_VERT_PATH, OBJ_FRAG_PATH);
+    auto floor_material = std::make_shared<Material>(k_obj_vert_path, k_obj_frag_path);
     floor_material->AddTexture2D("resources/textures/metal.png", "material.diffuse");
     floor->SetMaterialSlot(0, floor_material);
 
-    auto box_material = std::make_shared<Material>(OBJ_VERT_PATH, OBJ_FRAG_PATH);
+    auto box_material = std::make_shared<Material>(k_obj_vert_path, k_obj_frag_path);
     box_material->AddTexture2D("resources/textures/container.jpg", "material.diffuse");
     box1->SetMaterialSlot(0, box_material);
     box2->SetMaterialSlot(0, box_material);
 
-    objects.push_back(std::move(floor));
-    objects.push_back(std::move(box1));
-    objects.push_back(std::move(box2));
+    m_objects.push_back(std::move(floor));
+    m_objects.push_back(std::move(box1));
+    m_objects.push_back(std::move(box2));
 
 }
 
@@ -59,7 +58,7 @@ void SceneDepthTesting::OnRender() {
     Camera& cam = AppState::Get().GetActiveCamera();
     glm::vec3 cam_pos = cam.GetPosition();
 
-    glm::mat4 projection, model, ModelView, MVP;
+    glm::mat4 projection, model, model_view, mvp;
     projection = glm::perspective(
         glm::radians(
             cam.GetFov()),
@@ -69,15 +68,15 @@ void SceneDepthTesting::OnRender() {
 
     // geometry rendering -  we're doing this here to have the mvp updated right before the draw call even if multiple
     // objects are using the same material
-    for (auto& obj : objects) {
+    for (auto& obj : m_objects) {
         for (auto& material : obj->GetAllMaterials()) {
             model = obj->GetModelMatrix();
-            ModelView = cam.GetViewMatrix() * model;
-            MVP = projection * ModelView;
+            model_view = cam.GetViewMatrix() * model;
+            mvp = projection * model_view;
 
             if (!material) continue;
             material->SetUniform("model", model);
-            material->SetUniform("mvp", MVP);
+            material->SetUniform("mvp", mvp);
         }
         Renderer::Get().Draw(*obj);
     }

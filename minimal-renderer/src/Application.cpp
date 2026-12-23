@@ -14,8 +14,7 @@
 #include "Viewport.h"
 
 constexpr Log::Group k_log_application{"Application"};
-
-#define WINDOW_TITLE "LearnOpenGL"
+constexpr const char* k_window_title{"LearnOpenGL"};
 
 constexpr int k_window_width = 1280;
 constexpr int k_window_height = 720;
@@ -56,7 +55,7 @@ int main() {
     glfwWindowHint(GLFW_OPENGL_DEBUG_CONTEXT, true);
 
     // GLFW: create a window and its OpenGL context
-    GLFWwindow* window = glfwCreateWindow(k_window_width, k_window_height, WINDOW_TITLE, nullptr, nullptr);
+    GLFWwindow* window = glfwCreateWindow(k_window_width, k_window_height, k_window_title, nullptr, nullptr);
     if (!window) {
         Log::Add(Log::Level::ERROR, k_log_application, "Failed to create GLFW window");
         glfwTerminate();
@@ -157,7 +156,7 @@ void UpdateWindowTitle(GLFWwindow* window, const std::string& scene_name, const 
     char title[200];
     const double fps = 1.0 / delta_time;
     const double frame_time = delta_time * 1000.0;
-    snprintf(title, sizeof(title), "%s / %s - FPS: %.1f | Frame: %.2fms", WINDOW_TITLE, scene_name.c_str(), fps,
+    snprintf(title, sizeof(title), "%s / %s - FPS: %.1f | Frame: %.2fms", k_window_title, scene_name.c_str(), fps,
              frame_time);
     glfwSetWindowTitle(window, title);
 }

@@ -11,14 +11,14 @@ class Material;
 class SceneCoordinateSystem: public Scene
 {
 private:
-    std::shared_ptr<Material> material;
+    std::shared_ptr<Material> m_material;
 
-    std::unique_ptr<VertexArray>  vao;
-    std::unique_ptr<VertexBuffer> vbo;
-    std::unique_ptr<IndexBuffer>  ebo;
+    std::unique_ptr<VertexArray>  m_vao;
+    std::unique_ptr<VertexBuffer> m_vbo;
+    std::unique_ptr<IndexBuffer>  m_ebo;
 
-    float location[3] = {0.0f, 0.0f, 0.0f};
-    float rotation[3] = {0.0f, 0.0f, 0.0f};
+    float m_location[3] = {0.0f, 0.0f, 0.0f};
+    float m_rotation[3] = {0.0f, 0.0f, 0.0f};
 
 public:
     SceneCoordinateSystem();

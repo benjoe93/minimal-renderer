@@ -14,8 +14,8 @@
 
 #include "SceneRegistry.h"
 
-#define BACKPACK_PATH "resources/models/backpack/backpack.obj"
-#define SPHERE_PATH "resources/models/sphere.fbx"
+constexpr const char* k_backpack_path = "resources/models/backpack/backpack.obj";
+constexpr const char* k_sphere_path = "resources/models/sphere.fbx";
 
 SceneModelLoading::SceneModelLoading()
     : Scene(StaticName())
@@ -25,7 +25,7 @@ SceneModelLoading::SceneModelLoading()
     Camera& camera = AppState::Get().GetActiveCamera();
 
     // directional light
-    directional_light = std::make_unique<DirectionalLight>(
+    m_directional_light = std::make_unique<DirectionalLight>(
         glm::vec3(1.0f, 1.0f, 1.0f),
         glm::vec3(-1.0f, -1.0f, -1.0f),
         glm::vec3(0.2f),
@@ -34,7 +34,7 @@ SceneModelLoading::SceneModelLoading()
     );
 
     // geometry loading
-    object = std::make_unique<Model>(BACKPACK_PATH);
+    m_object = std::make_unique<Model>(k_backpack_path);
 }
 
 void SceneModelLoading::OnUpdate(double delta_time)
@@ -42,7 +42,7 @@ void SceneModelLoading::OnUpdate(double delta_time)
     Camera& cam = AppState::Get().GetActiveCamera();
     glm::vec3 cam_pos = cam.GetPosition();
 
-    glm::mat4 projection, model, ModelView, MVP;
+    glm::mat4 projection, model, model_view, mvp;
     projection = glm::perspective(
         glm::radians(
             cam.GetFov()),
@@ -50,25 +50,25 @@ void SceneModelLoading::OnUpdate(double delta_time)
         0.1f,
         100.0f);
 
-    directional_light->Update(projection, cam.GetViewMatrix());
+    m_directional_light->Update(projection, cam.GetViewMatrix());
 
     // geometry
-    for (auto& material : object->GetAllMaterials())
+    for (auto& material : m_object->GetAllMaterials())
     {
         model = glm::mat4(1.0);
         model = glm::scale(model, glm::vec3(0.2f));
-        ModelView = cam.GetViewMatrix() * model;
-        MVP = projection * ModelView;
+        model_view = cam.GetViewMatrix() * model;
+        mvp = projection * model_view;
 
         material->SetUniform("model", model);
-        material->SetUniform("mvp", MVP);
+        material->SetUniform("mvp", mvp);
         //material.SetUniformVec3("material.base_color", glm::vec3(1.0f, 0.0f, 0.0f));
         material->SetUniform("material.shininess", 32.0f);
 
-        material->SetUniform("dir_light.direction", directional_light->GetDirection());
-        material->SetUniform("dir_light.ambient", directional_light->GetAmbient());
-        material->SetUniform("dir_light.diffuse", directional_light->GetDiffuse());
-        material->SetUniform("dir_light.specular", directional_light->GetSpecular());
+        material->SetUniform("dir_light.direction", m_directional_light->GetDirection());
+        material->SetUniform("dir_light.ambient", m_directional_light->GetAmbient());
+        material->SetUniform("dir_light.diffuse", m_directional_light->GetDiffuse());
+        material->SetUniform("dir_light.specular", m_directional_light->GetSpecular());
     }
 }
 
@@ -77,10 +77,10 @@ void SceneModelLoading::OnRender()
     Renderer::Get().SetBackgroundColor(glm::vec4(0.18f, 0.23f, 0.24f, 1.0f));
 
     // light rendering
-    Renderer::Get().Draw(directional_light->GetVertArray(), directional_light->GetIndexBuffer(), directional_light->GetMaterial());
+    Renderer::Get().Draw(m_directional_light->GetVertArray(), m_directional_light->GetIndexBuffer(), m_directional_light->GetMaterial());
 
     // geometry rendering
-    Renderer::Get().Draw(*object);
+    Renderer::Get().Draw(*m_object);
 }
 
 void SceneModelLoading::OnImGuiRender() { }

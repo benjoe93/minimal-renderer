@@ -49,15 +49,15 @@ void SpotLight::Update(const glm::mat4& projection, const glm::mat4& camera_view
 
     constexpr auto k_up = glm::vec3(0.0f, 1.0f, 0.0f);
     const glm::vec3 target = m_position + m_direction;
-    const glm::mat4 lookAtMatrix = glm::lookAt(m_position, target, k_up);
+    const glm::mat4 look_at_matrix = glm::lookAt(m_position, target, k_up);
 
     // Extract rotation from lookAt
-    const auto rotationMatrix = glm::mat3(lookAtMatrix);
-    model = model * glm::mat4(rotationMatrix);
+    const auto rotation_matrix = glm::mat3(look_at_matrix);
+    model = model * glm::mat4(rotation_matrix);
     model = glm::scale(model, glm::vec3(k_light_scale));
 
-    const glm::mat4 MVP = projection * camera_view * model;
+    const glm::mat4 mvp = projection * camera_view * model;
 
-    m_material->SetUniform("mvp", MVP);
+    m_material->SetUniform("mvp", mvp);
     m_material->SetUniform("u_lightColor", m_diffuse);
 }

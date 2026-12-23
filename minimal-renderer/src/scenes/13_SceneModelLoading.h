@@ -20,11 +20,11 @@ struct PointLightData
 class SceneModelLoading : public Scene
 {
 private:
-    std::unique_ptr<DirectionalLight>           directional_light;
-    std::vector<std::unique_ptr<PointLight>>    point_lights;
-    std::unique_ptr<SpotLight>                  spot_light;
+    std::unique_ptr<DirectionalLight>           m_directional_light;
+    std::vector<std::unique_ptr<PointLight>>    m_point_lights;
+    std::unique_ptr<SpotLight>                  m_spot_light;
 
-    std::unique_ptr<Model> object;
+    std::unique_ptr<Model> m_object;
 
 public:
     SceneModelLoading();

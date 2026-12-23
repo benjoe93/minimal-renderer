@@ -16,9 +16,9 @@ protected:
     glm::vec3 m_diffuse;
     glm::vec3 m_specular;
 
-    std::unique_ptr<VertexArray>    m_va;
-    std::unique_ptr<VertexBuffer>   m_vb;
-    std::unique_ptr<IndexBuffer>    m_ib;
+    std::unique_ptr<VertexArray>    m_vao;
+    std::unique_ptr<VertexBuffer>   m_vbo;
+    std::unique_ptr<IndexBuffer>    m_ebo;
     std::unique_ptr<Material>       m_material;
 
 public:
@@ -32,8 +32,8 @@ public:
     const glm::vec3& GetDiffuse() const { return m_diffuse; };
     const glm::vec3& GetSpecular() const { return m_specular; };
 
-    VertexArray& GetVertArray() const { return *m_va; }
-    IndexBuffer& GetIndexBuffer() const { return *m_ib; }
+    VertexArray& GetVertArray() const { return *m_vao; }
+    IndexBuffer& GetIndexBuffer() const { return *m_ebo; }
     Material* GetMaterial() const { return m_material.get(); }
 
     void SetPosition(const glm::vec3& new_position) { m_position = new_position; };

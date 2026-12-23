@@ -88,7 +88,7 @@ void Material::Unbind()
     }
 }
 
-void Material::AddUniformBuffer(const std::string& block_name, UniformBufferObj* obj)
+void Material::AddUniformBuffer(const std::string& block_name, UniformBufferObject* obj)
 {
     m_shader->BindUniformBuffer(block_name, obj);
 }

@@ -13,9 +13,9 @@ class Texture2D;
 
 struct Transform
 {
-    glm::vec3 Location = glm::vec3(0.0f);
-    glm::vec3 Rotation = glm::vec3(0.0f);
-    glm::vec3 Scale    = glm::vec3(1.0f);
+    glm::vec3 location = glm::vec3(0.0f);
+    glm::vec3 rotation = glm::vec3(0.0f);
+    glm::vec3 scale    = glm::vec3(1.0f);
 };
 
 class Model
@@ -52,9 +52,9 @@ public:
 
     glm::mat4 GetModelMatrix();
     const Transform& GetTransform() const { return m_transform; }
-    const glm::vec3& GetLocation() const { return m_transform.Location; }
-    const glm::vec3& GetRotation() const { return m_transform.Rotation; }
-    const glm::vec3& GetScale() const { return m_transform.Scale; }
+    const glm::vec3& GetLocation() const { return m_transform.location; }
+    const glm::vec3& GetRotation() const { return m_transform.rotation; }
+    const glm::vec3& GetScale() const { return m_transform.scale; }
 
     // Material slot management
     void SetMaterialSlot(uint32_t slot_id, std::shared_ptr<Material> material);

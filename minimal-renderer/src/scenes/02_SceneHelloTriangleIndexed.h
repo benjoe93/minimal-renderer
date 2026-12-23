@@ -9,12 +9,12 @@ class IndexBuffer;
 class SceneHelloTriangleIdx : public Scene
 {
 private:
-    unsigned int vertex_shader;
-    unsigned int fragment_shader;
-    unsigned int shader_program;
-    unsigned int VBO;
-    unsigned int VAO;
-    unsigned int EBO;
+    unsigned int m_vertex_shader;
+    unsigned int m_fragment_shader;
+    unsigned int m_shader_program;
+    unsigned int m_vbo;
+    unsigned int m_vao;
+    unsigned int m_ebo;
 
 public:
     SceneHelloTriangleIdx();

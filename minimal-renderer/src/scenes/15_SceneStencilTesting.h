@@ -11,8 +11,8 @@ class IndexBuffer;
 class SceneStencilTesting : public Scene
 {
 private:
-    std::vector<std::unique_ptr<Model>> objects;
-    std::vector<std::unique_ptr<Model>> outline_objects;
+    std::vector<std::unique_ptr<Model>> m_objects;
+    std::vector<std::unique_ptr<Model>> m_outline_objects;
 
 public:
     SceneStencilTesting();

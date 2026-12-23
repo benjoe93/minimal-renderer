@@ -21,7 +21,7 @@ namespace {
 namespace Log {
 
     void Add(const Entry& entry) {
-        if (entry.level < LogLevel) return;
+        if (entry.level < log_level) return;
 
         // get time
         std::time_t now = std::time(nullptr);

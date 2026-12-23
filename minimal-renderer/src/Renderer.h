@@ -61,7 +61,7 @@ namespace GLDebug {
         INCR_WRAP   = GL_INCR_WRAP, // Same as GL_INCR, but wraps it back to 0 as soon as the maximum value is exceeded.
         DECR        = GL_DECR,      // The stencil value is decreased by 1 if it is higher than the minimum value.
         DECR_WRAP   = GL_DECR_WRAP, // Same as GL_DECR, but wraps it to the maximum value if it ends up lower than 0.
-        INVE        = GL_INVERT     // Bitwise inverts the current stencil buffer value.
+        INVERT      = GL_INVERT     // Bitwise inverts the current stencil buffer value.
     };
     enum class BlendFunc {
         ZERO                       = GL_ZERO,                       // Factor is equal to 0
@@ -131,9 +131,9 @@ class Renderer {
 
     #pragma region DrawFunctions
         /* Draw mesh using Vertex Array and Index Buffer class. Use when verts are shared using an Index buffer. */
-        void Draw(const VertexArray& va, const IndexBuffer& ib, Material* material) const;
+        void Draw(const VertexArray& vao, const IndexBuffer& ebo, Material* material) const;
         /* Draw mesh using Vertex Array class. Use when only have access to a list of vert data. */
-        void Draw(const VertexArray& va, GLsizei count, Material* material) const;
+        void Draw(const VertexArray& vao, GLsizei count, Material* material) const;
         /* Draw mesh using Model class*/
         void Draw(Model& obj);
     #pragma endregion

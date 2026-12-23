@@ -35,30 +35,30 @@ SceneCoordinateSystem::SceneCoordinateSystem()
     : Scene(StaticName())
 {
     // material setup
-    material = std::make_shared<Material>("resources/shaders/00_GettingStarted/default.vert",
+    m_material = std::make_shared<Material>("resources/shaders/00_GettingStarted/default.vert",
                                           "resources/shaders/00_GettingStarted/default.frag");
-    material->AddTexture2D("resources/textures/container.jpg", "texture1", true);
-    material->AddTexture2D("resources/textures/awesomeface.png", "texture2", true);
+    m_material->AddTexture2D("resources/textures/container.jpg", "texture1", true);
+    m_material->AddTexture2D("resources/textures/awesomeface.png", "texture2", true);
 
     // geometry setup
     // vertex array object
-    vao = std::make_unique<VertexArray>();
-    vao->Bind();
+    m_vao = std::make_unique<VertexArray>();
+    m_vao->Bind();
 
     // vertex buffer object
-    vbo = std::make_unique <VertexBuffer>(vertices, 4 * 8 * sizeof(float));
-    vbo->Bind();
+    m_vbo = std::make_unique <VertexBuffer>(vertices, 4 * 8 * sizeof(float));
+    m_vbo->Bind();
 
     // element buffer object
-    ebo = std::make_unique<IndexBuffer>(indices, 6);
-    ebo->Bind();
+    m_ebo = std::make_unique<IndexBuffer>(indices, 6);
+    m_ebo->Bind();
 
-    vao->SetLayout(*vbo, 0, 3, GL_FLOAT, GL_FALSE, 8 * sizeof(float), nullptr);                                // vertex position
-    vao->SetLayout(*vbo, 1, 2, GL_FLOAT, GL_FALSE, 8 * sizeof(float), reinterpret_cast<void *>(3 * sizeof(float)));  // uv coords
-    vao->SetLayout(*vbo, 2, 3, GL_FLOAT, GL_FALSE, 8 * sizeof(float), reinterpret_cast<void *>(5 * sizeof(float)));  // vertex color
+    m_vao->SetLayout(*m_vbo, 0, 3, GL_FLOAT, GL_FALSE, 8 * sizeof(float), nullptr);                                // vertex position
+    m_vao->SetLayout(*m_vbo, 1, 2, GL_FLOAT, GL_FALSE, 8 * sizeof(float), reinterpret_cast<void *>(3 * sizeof(float)));  // uv coords
+    m_vao->SetLayout(*m_vbo, 2, 3, GL_FLOAT, GL_FALSE, 8 * sizeof(float), reinterpret_cast<void *>(5 * sizeof(float)));  // vertex color
 
-    vbo->Unbind();
-    vao->Unbind();
+    m_vbo->Unbind();
+    m_vao->Unbind();
 }
 
 void SceneCoordinateSystem::OnUpdate(double delta_time)
@@ -80,22 +80,22 @@ void SceneCoordinateSystem::OnRender()
 
     // Model matrix
     auto model = glm::mat4(1.0f);
-    model = glm::translate(model, glm::vec3(location[0], location[1], location[2]));
-    model = glm::rotate(model, glm::radians(rotation[0]), glm::vec3(1.0f, 0.0f, 0.0f));
-    model = glm::rotate(model, glm::radians(rotation[1]), glm::vec3(0.0f, 1.0f, 0.0f));
-    model = glm::rotate(model, glm::radians(rotation[2]), glm::vec3(0.0f, 0.0f, 1.0f));
+    model = glm::translate(model, glm::vec3(m_location[0], m_location[1], m_location[2]));
+    model = glm::rotate(model, glm::radians(m_rotation[0]), glm::vec3(1.0f, 0.0f, 0.0f));
+    model = glm::rotate(model, glm::radians(m_rotation[1]), glm::vec3(0.0f, 1.0f, 0.0f));
+    model = glm::rotate(model, glm::radians(m_rotation[2]), glm::vec3(0.0f, 0.0f, 1.0f));
 
-    material->SetUniform("model", model);
-    material->SetUniform("view", view);
-    material->SetUniform("projection", projection);
-    Renderer::Get().Draw(*vao, *ebo, material.get());
+    m_material->SetUniform("model", model);
+    m_material->SetUniform("view", view);
+    m_material->SetUniform("projection", projection);
+    Renderer::Get().Draw(*m_vao, *m_ebo, m_material.get());
 }
 
 void SceneCoordinateSystem::OnImGuiRender()
 {
     ImGui::Begin(m_name.c_str());
-    ImGui::DragFloat3("Location", location, 0.01f, -1.0f, 1.0f, "%.2f");
-    ImGui::DragFloat3("Rotation", rotation, 0.1f, -720.0f, 720.0f, "%.1f");
+    ImGui::DragFloat3("Location", m_location, 0.01f, -1.0f, 1.0f, "%.2f");
+    ImGui::DragFloat3("Rotation", m_rotation, 0.1f, -720.0f, 720.0f, "%.1f");
     ImGui::End();
 }
 

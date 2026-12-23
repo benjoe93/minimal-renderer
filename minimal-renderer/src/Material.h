@@ -35,5 +35,5 @@ public:
     const std::string& GetVertexPath() const { return m_shader->GetVertexPath(); }
     const std::string& GetFragmentPath() const { return m_shader->GetFragmentPath(); }
 
-    void AddUniformBuffer(const std::string& block_name, UniformBufferObj* obj);
+    void AddUniformBuffer(const std::string& block_name, UniformBufferObject* obj);
 };

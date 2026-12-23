@@ -11,8 +11,8 @@
 
 #include <ranges>
 
-#define  DEFAULT_VERT_PATH "resources/shaders/02_LoadingMesh/object.vert"
-#define  DEFAULT_FRAG_PATH "resources/shaders/02_LoadingMesh/object.frag"
+constexpr const char* k_default_vert_path = "resources/shaders/02_LoadingMesh/object.vert";
+constexpr const char* k_default_frag_path = "resources/shaders/02_LoadingMesh/object.frag";
 
 constexpr Log::Group k_log_model{"Model"};
 
@@ -68,19 +68,19 @@ std::unique_ptr<Mesh> Model::ProcessMesh(const aiMesh* mesh, const aiScene* scen
     for (unsigned int i = 0; i < mesh->mNumVertices; i++)
     {
         Vertex vertex{};
-        vertex.Position = glm::vec3( mesh->mVertices[i].x, mesh->mVertices[i].y, mesh->mVertices[i].z );
+        vertex.position = glm::vec3( mesh->mVertices[i].x, mesh->mVertices[i].y, mesh->mVertices[i].z );
 
         // Normal
         if (mesh->HasNormals()) {
-            vertex.Normal = glm::vec3( mesh->mNormals[i].x, mesh->mNormals[i].y, mesh->mNormals[i].z );
+            vertex.normal = glm::vec3( mesh->mNormals[i].x, mesh->mNormals[i].y, mesh->mNormals[i].z );
         }
 
         // UVs
         if (mesh->mTextureCoords[0]) { // check if there are any texture coordinates
-            vertex.TexCoords =  glm::vec2( mesh->mTextureCoords[0][i].x, mesh->mTextureCoords[0][i].y );
+            vertex.tex_coords =  glm::vec2( mesh->mTextureCoords[0][i].x, mesh->mTextureCoords[0][i].y );
         }
         else {
-            vertex.TexCoords = glm::vec2(0.0f, 0.0f);
+            vertex.tex_coords = glm::vec2(0.0f, 0.0f);
         }
 
         vertices.emplace_back(vertex);
@@ -97,7 +97,7 @@ std::unique_ptr<Mesh> Model::ProcessMesh(const aiMesh* mesh, const aiScene* scen
     // process material
     const uint32_t slot_id = mesh->mMaterialIndex;
     if (!HasMaterialSlot(slot_id)) {
-        auto material = std::make_shared<Material>(DEFAULT_VERT_PATH, DEFAULT_FRAG_PATH);
+        auto material = std::make_shared<Material>(k_default_vert_path, k_default_frag_path);
 
         // load textures
         const aiMaterial* ai_material = scene->mMaterials[slot_id];
@@ -157,27 +157,27 @@ void Model::SetTransform(const Transform &new_transform) {
 }
 
 void Model::SetLocation(const glm::vec3 &new_location) {
-    m_transform.Location = new_location;
+    m_transform.location = new_location;
     m_matrix_dirty = true;
 }
 
 void Model::SetRotation(const glm::vec3 &new_rotation) {
-    m_transform.Rotation = new_rotation;
+    m_transform.rotation = new_rotation;
     m_matrix_dirty = true;
 }
 
 void Model::SetScale(const glm::vec3 &new_scale) {
-    m_transform.Scale = new_scale;
+    m_transform.scale = new_scale;
     m_matrix_dirty = true;
 }
 
 void Model::SetLocationOffset(const glm::vec3 &new_location) {
-    m_transform.Location += new_location;
+    m_transform.location += new_location;
     m_matrix_dirty = true;
 }
 
 void Model::SetRotationOffset(const glm::vec3 &new_rotation) {
-    m_transform.Rotation += new_rotation;
+    m_transform.rotation += new_rotation;
     m_matrix_dirty = true;
 }
 
@@ -228,16 +228,16 @@ void Model::UpdateModelMatrix()
     if (!m_matrix_dirty) return;
 
     m_model_matrix = glm::mat4(1.0f);
-    m_model_matrix = glm::translate(m_model_matrix, m_transform.Location);
+    m_model_matrix = glm::translate(m_model_matrix, m_transform.location);
 
     constexpr glm::vec3 k_x_axis(1.0f, 0.0f, 0.0f);
     constexpr glm::vec3 k_y_axis(0.0f, 1.0f, 0.0f);
     constexpr glm::vec3 k_z_axis(0.0f, 0.0f, 1.0f);
 
-    m_model_matrix = glm::rotate(m_model_matrix, glm::radians(m_transform.Rotation.x), k_x_axis);
-    m_model_matrix = glm::rotate(m_model_matrix, glm::radians(m_transform.Rotation.y), k_y_axis);
-    m_model_matrix = glm::rotate(m_model_matrix, glm::radians(m_transform.Rotation.z), k_z_axis);
+    m_model_matrix = glm::rotate(m_model_matrix, glm::radians(m_transform.rotation.x), k_x_axis);
+    m_model_matrix = glm::rotate(m_model_matrix, glm::radians(m_transform.rotation.y), k_y_axis);
+    m_model_matrix = glm::rotate(m_model_matrix, glm::radians(m_transform.rotation.z), k_z_axis);
 
-    m_model_matrix = glm::scale(m_model_matrix, m_transform.Scale);
+    m_model_matrix = glm::scale(m_model_matrix, m_transform.scale);
     m_matrix_dirty = false;
 }

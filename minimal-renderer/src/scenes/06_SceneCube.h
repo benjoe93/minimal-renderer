@@ -12,14 +12,14 @@ class VertexBuffer;
 class SceneCube : public Scene
 {
 private:
-    std::unique_ptr<VertexArray> va;
-    std::unique_ptr<VertexBuffer> vb;
-    std::unique_ptr<IndexBuffer> ib;
+    std::unique_ptr<VertexArray> m_vao;
+    std::unique_ptr<VertexBuffer> m_vbo;
+    std::unique_ptr<IndexBuffer> m_ebo;
 
-    std::shared_ptr<Material> material;
+    std::shared_ptr<Material> m_material;
 
-    float location[3] = { 0.0f, 0.0f, 0.0f };
-    float rotation[3] = { 0.0f, 0.0f, 0.0f };
+    float m_location[3] = { 0.0f, 0.0f, 0.0f };
+    float m_rotation[3] = { 0.0f, 0.0f, 0.0f };
 
 public:
     SceneCube();

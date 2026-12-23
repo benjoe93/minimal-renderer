@@ -24,18 +24,18 @@ SceneTextures::SceneTextures()
     : Scene(StaticName())
 {
     // load texture
-    int width, height, nrChannels;
+    int width, height, nr_channels;
     stbi_set_flip_vertically_on_load(true);
     // texture1
-    glGenTextures(1, &tex1);
-    glBindTexture(GL_TEXTURE_2D, tex1);
+    glGenTextures(1, &m_tex1);
+    glBindTexture(GL_TEXTURE_2D, m_tex1);
 
     glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_REPEAT);
     glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_REPEAT);
     glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_LINEAR_MIPMAP_LINEAR);
     glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
 
-    unsigned char* data = stbi_load("resources/textures/container.jpg", &width, &height, &nrChannels, 0);
+    unsigned char* data = stbi_load("resources/textures/container.jpg", &width, &height, &nr_channels, 0);
     if (data)
     {
         glTexImage2D(GL_TEXTURE_2D, 0, GL_RGB, width, height, 0, GL_RGB, GL_UNSIGNED_BYTE, data);
@@ -47,15 +47,15 @@ SceneTextures::SceneTextures()
     }
     stbi_image_free(data);
     // texture2
-    glGenTextures(1, &tex2);
-    glBindTexture(GL_TEXTURE_2D, tex2);
+    glGenTextures(1, &m_tex2);
+    glBindTexture(GL_TEXTURE_2D, m_tex2);
 
     glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_REPEAT);
     glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_REPEAT);
     glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_LINEAR_MIPMAP_LINEAR);
     glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
 
-    data = stbi_load("resources/textures/awesomeface.png", &width, &height, &nrChannels, 0);
+    data = stbi_load("resources/textures/awesomeface.png", &width, &height, &nr_channels, 0);
     if (data)
     {
         glTexImage2D(GL_TEXTURE_2D, 0, GL_RGB, width, height, 0, GL_RGBA, GL_UNSIGNED_BYTE, data);
@@ -68,31 +68,31 @@ SceneTextures::SceneTextures()
     stbi_image_free(data);
 
     glActiveTexture(GL_TEXTURE0);
-    glBindTexture(GL_TEXTURE_2D, tex1);
+    glBindTexture(GL_TEXTURE_2D, m_tex1);
     glActiveTexture(GL_TEXTURE1);
-    glBindTexture(GL_TEXTURE_2D, tex2);
+    glBindTexture(GL_TEXTURE_2D, m_tex2);
 
 
     // shader setup
-    shader = std::make_unique<Shader>("resources/shaders/00_GettingStarted/texture_loading.vert", "resources/shaders/00_GettingStarted/texture_loading.frag");
-    shader->Bind();
-    shader->SetUniform("texture1", 0);
-    shader->SetUniform("texture2", 1);
+    m_shader = std::make_unique<Shader>("resources/shaders/00_GettingStarted/texture_loading.vert", "resources/shaders/00_GettingStarted/texture_loading.frag");
+    m_shader->Bind();
+    m_shader->SetUniform("texture1", 0);
+    m_shader->SetUniform("texture2", 1);
 
     // geometry setup
     // vertex array object
-    glGenVertexArrays(1, &VAO); // vertex array object
-    glGenBuffers(1, &VBO);      // vertex buffer object
-    glGenBuffers(1, &EBO);      // element buffer object
+    glGenVertexArrays(1, &m_vao); // vertex array object
+    glGenBuffers(1, &m_vbo);      // vertex buffer object
+    glGenBuffers(1, &m_ebo);      // element buffer object
     // bind the Vertex Array Object first, then bind and set vertex buffer(s), and then configure vertex attributes(s).
-    glBindVertexArray(VAO);
+    glBindVertexArray(m_vao);
 
     // bind and provide data to vbo
-    glBindBuffer(GL_ARRAY_BUFFER, VBO);
+    glBindBuffer(GL_ARRAY_BUFFER, m_vbo);
     glBufferData(GL_ARRAY_BUFFER, sizeof(vertices), vertices, GL_STATIC_DRAW);
 
     // bind and provide data to ebo
-    glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, EBO);
+    glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, m_ebo);
     glBufferData(GL_ELEMENT_ARRAY_BUFFER, sizeof(indices), indices, GL_STATIC_DRAW);
 
     // linking vertex attribs
@@ -116,8 +116,8 @@ void SceneTextures::OnRender()
     glClear(GL_COLOR_BUFFER_BIT);
 
     // draw first triangle
-    shader->Bind();
-    glBindVertexArray(VAO);
+    m_shader->Bind();
+    glBindVertexArray(m_vao);
     glDrawElements(GL_TRIANGLES, 6, GL_UNSIGNED_INT, nullptr);
 }
 

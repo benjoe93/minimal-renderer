@@ -25,7 +25,7 @@ private:
     std::filesystem::file_time_type m_fragment_time;
     std::filesystem::file_time_type m_geometry_time;
 
-    std::vector<std::pair<std::string, UniformBufferObj*>> u_uniform_buffers;
+    std::vector<std::pair<std::string, UniformBufferObject*>> u_uniform_buffers;
     mutable std::unordered_map<std::string, GLint> m_uniform_cache;
 
 public:
@@ -70,7 +70,7 @@ public:
     const std::string& GetVertexPath() const { return m_vertex_path; }
     const std::string& GetFragmentPath() const { return m_fragment_path; }
 
-    void BindUniformBuffer(const std::string& block_name, UniformBufferObj* buffer);
+    void BindUniformBuffer(const std::string& block_name, UniformBufferObject* buffer);
 
     GLuint GetUniformBlockIndex(const std::string& block_name) const;
 
