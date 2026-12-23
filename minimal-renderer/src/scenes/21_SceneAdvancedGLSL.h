@@ -9,7 +9,7 @@ class SceneAdvancedGLSL : public Scene
 {
 private:
     std::vector<Model*> m_objects;
-    UniformBufferObject* m_uniform_buffer = nullptr;
+    std::unique_ptr<UniformBufferObject> m_uniform_buffer = nullptr;
 
 
 public:

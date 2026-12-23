@@ -19,7 +19,7 @@ SceneAdvancedGLSL::SceneAdvancedGLSL()
     : Scene(StaticName())
 {
     // create the buffer
-    m_uniform_buffer = new UniformBufferObject(2 * sizeof(glm::mat4));
+    m_uniform_buffer = std::make_unique<UniformBufferObject>(2 * sizeof(glm::mat4));
     // define the range of the buffer that links to a uniform binding point
     m_uniform_buffer->SetRange(0, 0, 2 * sizeof(glm::mat4));
 
@@ -44,7 +44,7 @@ SceneAdvancedGLSL::SceneAdvancedGLSL()
     auto make_material = [&](const glm::vec3 &color) {
         auto material = std::make_shared<Material>(vert_path, frag_path);
         material->SetUniform("color", color);
-        material->AddUniformBuffer("matrices", m_uniform_buffer);
+        material->AddUniformBuffer("matrices", m_uniform_buffer.get());
         return material;
     };
 
