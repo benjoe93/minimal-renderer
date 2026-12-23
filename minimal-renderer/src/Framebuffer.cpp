@@ -16,6 +16,26 @@ Framebuffer::~Framebuffer() {
     }
 }
 
+Framebuffer::Framebuffer(Framebuffer&& other) noexcept
+    : m_renderer_id(std::exchange(other.m_renderer_id, 0)),
+      m_width(other.m_width), m_height(other.m_height),
+      m_render_buffers(std::move(other.m_render_buffers)),
+      m_render_targets(std::move(other.m_render_targets)) {
+}
+
+Framebuffer& Framebuffer::operator=(Framebuffer&& other) noexcept {
+    if (this == &other) return *this;
+
+    if (m_renderer_id != 0) {
+        GLCall(glDeleteFramebuffers(1, &m_renderer_id));
+    }
+    m_renderer_id = std::exchange(other.m_renderer_id, 0);
+    m_width = other.m_width;
+    m_height = other.m_height;
+    m_render_buffers = std::move(other.m_render_buffers);
+    m_render_targets = std::move(other.m_render_targets);
+    return *this;
+}
 
 void Framebuffer::Bind() const {
     GLCall(glBindFramebuffer(GL_FRAMEBUFFER, m_renderer_id));

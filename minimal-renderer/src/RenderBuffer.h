@@ -14,8 +14,8 @@ public:
 
     RenderBuffer(const RenderBuffer&) = delete;
     RenderBuffer& operator=(const RenderBuffer&) = delete;
-    RenderBuffer(RenderBuffer&&) noexcept = default;
-    RenderBuffer& operator=(RenderBuffer&&) noexcept = default;
+    RenderBuffer(RenderBuffer&& other) noexcept;
+    RenderBuffer& operator=(RenderBuffer&& other) noexcept;
 
     void Bind() const;
     void Unbind() const;

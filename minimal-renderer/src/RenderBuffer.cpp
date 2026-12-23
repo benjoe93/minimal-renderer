@@ -16,6 +16,22 @@ RenderBuffer::~RenderBuffer() {
     }
 }
 
+RenderBuffer::RenderBuffer(RenderBuffer&& other) noexcept
+    : m_renderer_id(std::exchange(other.m_renderer_id, 0)),
+      m_width(other.m_width), m_height(other.m_height) {}
+
+RenderBuffer& RenderBuffer::operator=(RenderBuffer&& other) noexcept {
+    if (this == &other) return *this;
+
+    if (m_renderer_id != 0) {
+        GLCall(glDeleteRenderbuffers(1, &m_renderer_id));
+    }
+    m_renderer_id = std::exchange(other.m_renderer_id, 0);
+    m_width = other.m_width;
+    m_height = other.m_height;
+    return *this;
+}
+
 void RenderBuffer::Bind() const {
     GLCall(glBindRenderbuffer(GL_RENDERBUFFER, m_renderer_id));
 }

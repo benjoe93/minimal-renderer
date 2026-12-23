@@ -13,8 +13,8 @@ public:
 
     IndexBuffer(const IndexBuffer&) = delete;
     IndexBuffer& operator=(const IndexBuffer&) = delete;
-    IndexBuffer(IndexBuffer&&) noexcept = default;
-    IndexBuffer& operator=(IndexBuffer&&) noexcept = default;
+    IndexBuffer(IndexBuffer&& other) noexcept;
+    IndexBuffer& operator=(IndexBuffer&& other) noexcept;
 
     void Bind() const;
     void Unbind() const;

@@ -18,6 +18,21 @@ IndexBuffer::~IndexBuffer() {
     }
 }
 
+IndexBuffer::IndexBuffer(IndexBuffer&& other) noexcept
+    : m_renderer_id(std::exchange(other.m_renderer_id, 0)),
+      m_count(other.m_count) {}
+
+IndexBuffer& IndexBuffer::operator=(IndexBuffer&& other) noexcept {
+    if (this == &other) return *this;
+
+    if (m_renderer_id != 0) {
+        GLCall(glDeleteBuffers(1, &m_renderer_id));
+    }
+    m_renderer_id = std::exchange(other.m_renderer_id, 0);
+    m_count = other.m_count;
+    return *this;
+}
+
 void IndexBuffer::Bind() const {
     GLCall(glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, m_renderer_id));
 }

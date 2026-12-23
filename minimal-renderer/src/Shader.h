@@ -25,7 +25,7 @@ private:
     std::filesystem::file_time_type m_fragment_time;
     std::filesystem::file_time_type m_geometry_time;
 
-    std::vector<std::pair<std::string, UniformBufferObj *> > u_uniform_buffers;
+    std::vector<std::pair<std::string, UniformBufferObj*>> u_uniform_buffers;
     mutable std::unordered_map<std::string, GLint> m_uniform_cache;
 
 public:
@@ -37,49 +37,49 @@ public:
 
     bool NeedsReload();
 
-    Shader(const Shader &) = delete;
+    Shader(const Shader&) = delete;
 
-    Shader &operator=(const Shader &) = delete;
+    Shader& operator=(const Shader&) = delete;
 
-    Shader(Shader &&) noexcept = default;
+    Shader(Shader&& other) noexcept;
 
-    Shader &operator=(Shader &&) noexcept = default;
+    Shader& operator=(Shader&& other) noexcept;
 
     void Bind() const;
 
     void Unbind() const;
 
     // utility uniform functions
-    bool GetUniformLocation(const std::string &name, int &location) const;
+    bool GetUniformLocation(const std::string& name, int& location) const;
 
-    void SetUniform(const std::string &name, bool value);
+    void SetUniform(const std::string& name, bool value);
 
-    void SetUniform(const std::string &name, int value);
+    void SetUniform(const std::string& name, int value);
 
-    void SetUniform(const std::string &name, float value);
+    void SetUniform(const std::string& name, float value);
 
-    void SetUniform(const std::string &name, float x, float y, float z);
+    void SetUniform(const std::string& name, float x, float y, float z);
 
-    void SetUniform(const std::string &name, float x, float y, float z, float w);
+    void SetUniform(const std::string& name, float x, float y, float z, float w);
 
-    void SetUniform(const std::string &name, const glm::mat4 &value);
+    void SetUniform(const std::string& name, const glm::mat4& value);
 
     void PrintShaderFiles() const;
 
     GLuint GetId() const { return m_renderer_id; }
-    const std::string &GetVertexPath() const { return m_vertex_path; }
-    const std::string &GetFragmentPath() const { return m_fragment_path; }
+    const std::string& GetVertexPath() const { return m_vertex_path; }
+    const std::string& GetFragmentPath() const { return m_fragment_path; }
 
-    void BindUniformBuffer(const std::string &block_name, UniformBufferObj *buffer);
+    void BindUniformBuffer(const std::string& block_name, UniformBufferObj* buffer);
 
-    GLuint GetUniformBlockIndex(const std::string &block_name) const;
+    GLuint GetUniformBlockIndex(const std::string& block_name) const;
 
 private:
     GLuint BuildShader();
 
-    static std::string LoadShaderCode(const std::string &file_path);
+    static std::string LoadShaderCode(const std::string& file_path);
 
-    static bool CompileShader(const char *shader_code, ShaderType shader_type, GLuint &shader_id);
+    static bool CompileShader(const char* shader_code, ShaderType shader_type, GLuint& shader_id);
 
     void ApplyUniformBlockBindings();
 

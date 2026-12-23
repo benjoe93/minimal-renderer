@@ -64,6 +64,36 @@ bool Shader::NeedsReload() {
     return false;
 }
 
+Shader::Shader(Shader&& other) noexcept
+    : m_renderer_id (std::exchange(other.m_renderer_id, 0)),
+    m_vertex_path(std::move(other.m_vertex_path)),
+    m_fragment_path(std::move(other.m_fragment_path)),
+    m_geometry_path(std::move(other.m_geometry_path)),
+    m_vertex_time(other.m_vertex_time),
+    m_fragment_time(other.m_fragment_time),
+    m_geometry_time(other.m_geometry_time),
+    u_uniform_buffers(std::move(other.u_uniform_buffers)),
+    m_uniform_cache(std::move(other.m_uniform_cache)) {}
+
+Shader& Shader::operator=(Shader&& other) noexcept {
+    if (this == &other) return *this;
+
+    if (m_renderer_id != 0) {
+        GLCall(glDeleteProgram(m_renderer_id));
+    }
+    m_renderer_id = std::exchange(other.m_renderer_id, 0);
+
+    m_vertex_path = std::move(other.m_vertex_path);
+    m_fragment_path = std::move(other.m_fragment_path);
+    m_geometry_path = std::move(other.m_geometry_path);
+    m_vertex_time = other.m_vertex_time;
+    m_fragment_time = other.m_fragment_time;
+    m_geometry_time = other.m_geometry_time;
+    u_uniform_buffers = std::move(other.u_uniform_buffers);
+    m_uniform_cache = std::move(other.m_uniform_cache);
+    return *this;
+}
+
 void Shader::Bind() const {
     GLCall(glUseProgram(m_renderer_id));
 }
