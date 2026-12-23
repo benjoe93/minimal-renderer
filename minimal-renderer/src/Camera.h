@@ -55,7 +55,7 @@ public:
     float GetFarPlane() const { return m_plane_far; }
     float GetAspectRatio() const { return m_aspect_ratio; }
 
-    glm::mat4 GetProjection() const;
+    glm::mat4 GetProjectionMatrix() const;
 
     void MoveFwd(const double delta_time);
     void MoveBwd(const double delta_time);

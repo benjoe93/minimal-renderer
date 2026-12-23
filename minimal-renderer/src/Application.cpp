@@ -90,6 +90,7 @@ int main() {
 
     Camera cam(0, glm::vec3(0.0f, 0.0f, 3.0f));
     auto& renderer = Renderer::Get();
+    renderer.Init(); // create the renderer's GL resources (needs GLAD loaded)
     AppState::Get().RegisterCamera(cam);
     AppState::Get().SetActiveCamera(cam.GetId());
     glfwSetWindowUserPointer(window, &renderer);
@@ -129,6 +130,8 @@ int main() {
             renderer.Clear(); // clear the framebuffer
 
             current_scene->OnUpdate(renderer.GetDeltaTime());
+            // after OnUpdate, so camera changes made there are included
+            renderer.UploadCamera(AppState::Get().GetActiveCamera());
             current_scene->OnRender();
 
             viewport->Unbind(); // back to screen
@@ -148,6 +151,7 @@ int main() {
     viewport.reset();
     editor_ui.Shutdown();
 
+    renderer.Shutdown(); // free GL resources while the context is alive
     ResourceManager::Shutdown();
 
     /* glfw: terminate, clearing all previously allocated GLFW resources */

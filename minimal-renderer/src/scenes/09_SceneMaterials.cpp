@@ -131,7 +131,7 @@ void SceneMaterials::OnRender()
     glm::vec3 cam_pos = cam.GetPosition();
 
     // geometry rendering
-    glm::mat4 projection = cam.GetProjection();
+    glm::mat4 projection = cam.GetProjectionMatrix();
     auto model = glm::mat4(1.0f);
     //model = glm::translate(model, glm::vec3(-1.0f, 0.0f, 0.0f));
     glm::mat4 mvp_matrix = projection * cam.GetViewMatrix() * model;

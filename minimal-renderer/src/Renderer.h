@@ -1,13 +1,14 @@
 #pragma once
 
 #include <iostream>
-
+#include <memory>
 #include <glad/glad.h>
 #include <glm/glm.hpp>
 #include <glm/gtc/matrix_transform.hpp>
 #include <glm/gtc/type_ptr.hpp>
 #include "AppState.h"
 #include "Log.h"
+#include "UniformBufferObject.h"
 
 class Camera;
 class Material;
@@ -110,6 +111,10 @@ class Renderer {
         double m_delta_time = 0.0;
         double m_last_frame = 0.0;
 
+        // Per-frame uniform buffer and the binding point reserved for it
+        static constexpr GLuint k_frame_binding = 0;
+        std::unique_ptr<UniformBufferObject> m_frame_buffer;
+
     private:
         Renderer();
         ~Renderer() = default;
@@ -188,4 +193,9 @@ class Renderer {
         bool IsStencilTest() const { return m_stencil_buffer; }
         bool IsWireframe() const { return m_wireframe; }
         bool IsFaceCulling() const { return m_face_culling; }
+
+        // Lifetime of GL resources owned by the renderer, and the per-view camera upload
+        void Init();
+        void Shutdown();
+        void UploadCamera(const Camera& camera);
 };

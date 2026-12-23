@@ -48,7 +48,7 @@ void Camera::AddRoll(const float new_roll)
     UpdateRotation();
 }
 
-glm::mat4 Camera::GetProjection() const
+glm::mat4 Camera::GetProjectionMatrix() const
 {
     return glm::perspective(glm::radians(m_fov), m_aspect_ratio, m_plane_near, m_plane_far);
 }

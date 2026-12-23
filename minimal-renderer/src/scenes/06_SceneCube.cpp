@@ -87,7 +87,7 @@ SceneCube::SceneCube()
 void SceneCube::OnRender()
 {
     // Projection matrix
-    const glm::mat4 projection = AppState::Get().GetActiveCamera().GetProjection();
+    const glm::mat4 projection = AppState::Get().GetActiveCamera().GetProjectionMatrix();
 
     // Model matrix
     auto model = glm::mat4(1.0f);

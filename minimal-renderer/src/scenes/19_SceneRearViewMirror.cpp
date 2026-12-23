@@ -84,7 +84,7 @@ void SceneRearViewMirror::OnRender()
     Camera& cam = AppState::Get().GetActiveCamera();
 
     glm::mat4 projection, model_view, mvp;
-    projection = cam.GetProjection();
+    projection = cam.GetProjectionMatrix();
 
     m_framebuffer->Resize(
         AppState::Get().GetViewport()->GetWidth(),

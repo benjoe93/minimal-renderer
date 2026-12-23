@@ -43,7 +43,7 @@ void SceneModelLoading::OnUpdate(double delta_time)
     glm::vec3 cam_pos = cam.GetPosition();
 
     glm::mat4 projection, model, model_view, mvp;
-    projection = cam.GetProjection();
+    projection = cam.GetProjectionMatrix();
 
     m_directional_light->Update(projection, cam.GetViewMatrix());
 

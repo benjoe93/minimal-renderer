@@ -9,7 +9,8 @@ UniformBufferObject::UniformBufferObject(GLsizeiptr size)
 {
     GLCall(glGenBuffers(1, &m_renderer_id));
     Bind();
-    GLCall(glBufferData(GL_UNIFORM_BUFFER, size, nullptr, GL_STATIC_DRAW));
+    // Allocate only; data arrives later. DYNAMIC: rewritten often and read by many draws.
+    GLCall(glBufferData(GL_UNIFORM_BUFFER, size, nullptr, GL_DYNAMIC_DRAW));
     Unbind();
 }
 

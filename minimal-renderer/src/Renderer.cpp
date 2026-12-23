@@ -3,11 +3,24 @@
 #include "VertexArray.h"
 #include "IndexBuffer.h"
 #include "Shader.h"
+#include "Camera.h"
 
 #include "Renderer.h"
 #include "Log.h"
 
 constexpr Log::Group k_log_renderer{"Renderer"};
+
+namespace {
+    // CPU copy of the per-frame uniform block: camera data every shader can share.
+    // Must match the std140 block in the shaders, in member order and size.
+    // camera_position is a vec4 because std140 aligns a vec3 like a vec4; w is unused.
+    struct FrameData {
+        glm::mat4 view;
+        glm::mat4 projection;
+        glm::vec4 camera_position;
+    };
+    static_assert(sizeof(FrameData) == 144);
+}
 
 Renderer::Renderer() {
     // Set default state
@@ -192,4 +205,27 @@ GLint Renderer::GetMaxVertexAttribs() const {
     GLint nrAttr;
     GLCall(glGetIntegerv(GL_MAX_VERTEX_ATTRIBS, &nrAttr));
     return nrAttr;
+}
+
+// Creates the per-frame buffer. Call once, after GLAD has loaded.
+// SetRange attaches it to binding point 0 once; that binding is global and outlives scene switches.
+void Renderer::Init() {
+    m_frame_buffer = std::make_unique<UniformBufferObject>(sizeof(FrameData));
+    m_frame_buffer->SetRange(k_frame_binding, 0, sizeof(FrameData));
+}
+
+// Deletes the buffer while the context still exists (call before glfwTerminate).
+void Renderer::Shutdown() {
+    m_frame_buffer.reset();
+}
+
+// Writes one camera's view, projection and position into the buffer.
+// Everything drawn afterwards sees these values, so call it again when the view changes (e.g. a mirror pass).
+void Renderer::UploadCamera(const Camera& camera) {
+    const FrameData data{
+        .view = camera.GetViewMatrix(),
+        .projection = camera.GetProjectionMatrix(),
+        .camera_position = glm::vec4(camera.GetPosition(), 1.0)
+    };
+    m_frame_buffer->Store(data);
 }

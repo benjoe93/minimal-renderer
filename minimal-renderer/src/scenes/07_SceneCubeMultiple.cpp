@@ -118,7 +118,7 @@ SceneCubeMultiple::SceneCubeMultiple()
 void SceneCubeMultiple::OnRender()
 {
     // Projection matrix
-    const glm::mat4 projection = AppState::Get().GetActiveCamera().GetProjection();
+    const glm::mat4 projection = AppState::Get().GetActiveCamera().GetProjectionMatrix();
 
     // Model matrix
     for (unsigned char i = 0; i < 10; i++)

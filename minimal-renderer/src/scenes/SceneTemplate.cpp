@@ -48,7 +48,7 @@ void SceneTemplate::OnUpdate(double delta_time)
 void SceneTemplate::OnRender()
 {
     Camera& cam = AppState::Get().GetActiveCamera();
-    const glm::mat4 projection = cam.GetProjection();
+    const glm::mat4 projection = cam.GetProjectionMatrix();
 
     for (auto& obj : m_objects) {
         const glm::mat4 mvp = projection * cam.GetViewMatrix() * obj->GetModelMatrix();

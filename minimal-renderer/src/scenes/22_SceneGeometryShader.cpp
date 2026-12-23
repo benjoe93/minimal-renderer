@@ -54,7 +54,7 @@ void SceneGeoShader::OnRender()
     glm::vec3 cam_pos = cam.GetPosition();
 
     glm::mat4 projection, model, model_view, mvp;
-    projection = cam.GetProjection();
+    projection = cam.GetProjectionMatrix();
 
     for (auto& material: m_object->GetAllMaterials()) {
         model = m_object->GetModelMatrix();

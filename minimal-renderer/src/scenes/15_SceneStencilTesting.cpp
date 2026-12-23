@@ -83,7 +83,7 @@ void SceneStencilTesting::OnRender()
     Camera& cam = AppState::Get().GetActiveCamera();
 
     glm::mat4 projection, model, model_view, mvp;
-    projection = cam.GetProjection();
+    projection = cam.GetProjectionMatrix();
 
     // Draw floor
     Renderer::Get().SetDepthTest(true);

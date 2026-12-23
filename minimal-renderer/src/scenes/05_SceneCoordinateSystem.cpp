@@ -72,7 +72,7 @@ void SceneCoordinateSystem::OnRender()
 
     // Projection matrix
     const auto& renderer = Renderer::Get();
-    const glm::mat4 projection = AppState::Get().GetActiveCamera().GetProjection();
+    const glm::mat4 projection = AppState::Get().GetActiveCamera().GetProjectionMatrix();
 
     // View matrix
     auto view = glm::mat4(1.0f);

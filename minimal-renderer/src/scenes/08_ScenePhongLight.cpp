@@ -132,7 +132,7 @@ void ScenePhongLight::OnRender()
     glm::vec3 cam_pos = cam.GetPosition();
 
     // geometry rendering
-    const glm::mat4 projection = cam.GetProjection();
+    const glm::mat4 projection = cam.GetProjectionMatrix();
     auto model = glm::mat4(1.0f);
     glm::mat4 mvp_matrix = projection * cam.GetViewMatrix() * model;
 

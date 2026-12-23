@@ -67,7 +67,7 @@ void SceneAdvancedGLSL::OnUpdate(double delta_time)
     Renderer::Get().SetBackgroundColor(glm::vec4(0.1f, 0.1f, 0.1f, 1.0f));
     Camera& cam = AppState::Get().GetActiveCamera();
 
-    const glm::mat4 projection = cam.GetProjection();
+    const glm::mat4 projection = cam.GetProjectionMatrix();
     const glm::mat4 view = cam.GetViewMatrix();
 
     // set projection and view once per frame, so the projection follows the viewport's aspect ratio

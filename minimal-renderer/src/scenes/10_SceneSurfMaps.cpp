@@ -132,7 +132,7 @@ void SceneSurfMaps::OnUpdate(double delta_time)
 {
     Camera& cam = AppState::Get().GetActiveCamera();
     glm::vec3 cam_pos = cam.GetPosition();
-    glm::mat4 projection = cam.GetProjection();
+    glm::mat4 projection = cam.GetProjectionMatrix();
 
     // geometry update
     auto model = glm::mat4(1.0f);

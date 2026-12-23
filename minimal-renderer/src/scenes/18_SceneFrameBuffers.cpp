@@ -94,7 +94,7 @@ void SceneFramebuffer::OnRender()
     Camera& cam = AppState::Get().GetActiveCamera();
 
     glm::mat4 projection, model_view, mvp;
-    projection = cam.GetProjection();
+    projection = cam.GetProjectionMatrix();
 
     for (auto& obj : m_objects) {
         model_view = cam.GetViewMatrix() * obj->GetModelMatrix();
