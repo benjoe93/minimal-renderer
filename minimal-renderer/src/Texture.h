@@ -1,6 +1,9 @@
 #pragma once
 #include "Renderer.h"
 
+/**
+ * Base class owning a GL texture object. The wrapping setters only work on a currently bound 2D texture.
+ */
 class Texture
 {
     protected:

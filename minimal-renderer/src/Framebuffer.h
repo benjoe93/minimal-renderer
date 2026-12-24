@@ -45,6 +45,13 @@ enum class AttachmentTarget
     DEPTH_STENCIL   = GL_DEPTH_STENCIL_ATTACHMENT
 };
 
+/**
+ * Off-screen render destination (FBO) with color, depth and stencil attachments.
+ * ID 0 is the default framebuffer provided by the window system, i.e. what's visible on screen.
+ *
+ * Needs a COLOR0 attachment here, because this class never disables the draw/read buffers for depth-only use.
+ * Call Bind() before attaching: the Attach functions act on the currently bound framebuffer.
+ */
 class Framebuffer
 {
 private:

@@ -1,6 +1,10 @@
 #pragma once
 #include "Renderer.h"
 
+/**
+ * Fly camera: position, orientation (yaw/pitch/roll) and perspective settings.
+ * Provides the view and projection matrices.
+ */
 class Camera
 {
 private:
@@ -20,6 +24,7 @@ private:
 
     float m_pitch = 0.0f, m_yaw = -90.0f, m_roll = 0.0f;
     glm::vec3 m_cam_position{}, m_cam_direction{}, m_cam_up{};
+    glm::vec3 m_world_up{}; // up vector before roll
 
 public:
     Camera(const unsigned int id, const glm::vec3& position, const glm::vec3& front = glm::vec3(0.0f, 0.0f, -1.0f), const glm::vec3& up = glm::vec3(0.0f, 1.0f, 0.0f));

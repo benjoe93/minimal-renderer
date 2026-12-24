@@ -1,5 +1,11 @@
+/**
+ * Main entry point of the application. Handles:
+ * - setting up the environment
+ * - the main loop
+ * - shut down
+ */
+
 #include <algorithm>
-#include <iostream>
 #include <filesystem>
 #include <GLAD/glad.h>
 #include <GLFW/glfw3.h>

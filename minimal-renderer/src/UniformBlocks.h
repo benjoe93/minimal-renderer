@@ -5,6 +5,9 @@
 #include <glad/glad.h>
 
 
+/**
+ * Name of a shader uniform block and the fixed binding point reserved for it.
+ */
 struct UniformBlock {
     const char* name;
     GLuint binding_point;

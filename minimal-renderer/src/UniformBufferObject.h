@@ -1,6 +1,9 @@
 #pragma once
 #include <glad/glad.h>
 
+/**
+ * Uniform buffer (UBO) for data shared between shaders. Layout must match the std140 block in GLSL.
+ */
 class UniformBufferObject
 {
 private:

@@ -4,6 +4,10 @@
 
 struct GLFWwindow;
 
+/**
+ * ImGui wrapper: setup and shutdown, frame begin/end, dockspace and menu bar.
+ * Holds the scene picked from the menu until the application handles it.
+ */
 class EditorUI {
 private:
     std::string m_requested_scene;

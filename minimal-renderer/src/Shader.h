@@ -13,6 +13,10 @@ enum class ShaderType {
     COMPUTE = GL_COMPUTE_SHADER,
 };
 
+/**
+ * GL program built from vertex, fragment and optional geometry files.
+ * Caches uniform locations and can rebuild when the files change.
+ */
 class Shader {
 private:
     GLuint m_renderer_id = 0;

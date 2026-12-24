@@ -5,6 +5,9 @@
 class VertexBuffer;
 class Material;
 
+/**
+ * Light emitting in all directions from a position, fading with distance (constant, linear, quadratic terms).
+ */
 class PointLight : public Light
 {
 private:

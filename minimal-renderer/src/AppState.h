@@ -13,6 +13,10 @@ enum class CursorState {
     DISABLED,
 };
 
+/**
+ * Singleton for state shared across the app: window size, cursor state, cameras and viewport.
+ * Owns none of the objects it points to.
+ */
 class AppState {
 private:
     GLuint m_scr_width = 1280;

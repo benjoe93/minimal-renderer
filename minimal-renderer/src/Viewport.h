@@ -5,6 +5,9 @@
 class RenderBuffer;
 class RenderTarget;
 
+/**
+ * Off-screen framebuffer the scene renders into, shown in an ImGui window and resized to fit it.
+ */
 class Viewport {
 private:
     std::unique_ptr<Framebuffer> m_framebuffer;
@@ -21,7 +24,7 @@ public:
     void Bind();
     // Unbind back to screen
     void Unbind();
-    // Recreate framebuffer at new size
+    // Resize the framebuffer attachments
     void Resize(int width, int height);
     // Display the viewport in an ImGui window
     void RenderImGuiWindow();

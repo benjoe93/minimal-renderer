@@ -4,7 +4,8 @@ Camera::Camera(const unsigned int id, const glm::vec3& position, const glm::vec3
     : m_renderer_id(id),
     m_cam_position(position),
     m_cam_direction(front),
-    m_cam_up(up)
+    m_cam_up(up),
+    m_world_up(up)
 {}
 
 glm::mat4 Camera::GetViewMatrix() const
@@ -99,6 +100,10 @@ void Camera::UpdateRotation()
         sin(glm::radians(m_yaw)) * cos(glm::radians(m_pitch))   // z
     };
     m_cam_direction = glm::normalize(temp_dir);
+
+    // Roll turns the up vector around the view direction
+    const glm::mat4 roll = glm::rotate(glm::mat4(1.0f), glm::radians(m_roll), m_cam_direction);
+    m_cam_up = glm::mat3(roll) * m_world_up;
 }
 
 void Camera::Reset() {
@@ -107,7 +112,6 @@ void Camera::Reset() {
     m_plane_far = k_default_plane_far;
     m_cam_position = {0.0f, 0.0f, 3.0f};
     m_cam_direction = {0.0f, 0.0f, -1.0f};
-    m_cam_up = {0.0f, 1.0f, 0.0f};
     m_pitch = 0.0f;
     m_yaw = -90.0f;
     m_roll = 0.0f;

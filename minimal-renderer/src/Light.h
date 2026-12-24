@@ -1,5 +1,4 @@
 #pragma once
-#include <iostream>
 #include "Renderer.h"
 
 class VertexArray;
@@ -7,6 +6,10 @@ class VertexBuffer;
 class IndexBuffer;
 class Material;
 
+/**
+ * Base class for lights: position and ambient/diffuse/specular colors, plus a small quad that marks
+ * the light in the scene. Scenes upload the light values to their shaders themselves.
+ */
 class Light
 {
 protected:

@@ -1,4 +1,5 @@
 #include <cassert>
+#include <map>
 #include "ResourceManager.h"
 
 #include <ranges>
@@ -7,9 +8,6 @@
 #include "Texture2D.h"
 #include "TextureCubemap.h"
 #include "Shader.h"
-#include "Material.h"
-#include "RenderTarget.h"
-#include "RenderBuffer.h"
 
 constexpr Log::Group k_log_resource_manager{"ResourceManager"};
 
@@ -55,10 +53,10 @@ Texture2D* ResourceManager::GetTexture2D(const std::string& file_path, bool is_f
 }
 
 TextureCubemap* ResourceManager::GetCubemap(const std::unordered_map<CubeSide, std::string>& side_source) {
-    // Create consistent key
+    // Key on side + path, sorted by side so equal inputs always give the same key
     std::string key;
-    for (const auto &path: side_source | std::views::values) {
-        key += path + "|";
+    for (const auto& [side, path] : std::map(side_source.begin(), side_source.end())) {
+        key += std::to_string(static_cast<int>(side)) + ":" + path + "|";
     }
 
     auto it = m_cubemaps.find(key);

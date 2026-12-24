@@ -3,6 +3,9 @@
 
 class VertexBuffer;
 
+/**
+ * Vertex array object (VAO): records the vertex attribute layout and the bound index buffer.
+ */
 class VertexArray
 {
 private:

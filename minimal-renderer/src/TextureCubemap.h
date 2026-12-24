@@ -23,6 +23,9 @@ enum class CubePosition  // Use enum class
     NEGATIVE_Z  = GL_TEXTURE_CUBE_MAP_NEGATIVE_Z,
 };
 
+/**
+ * Cubemap texture loaded from one image file per side.
+ */
 class TextureCubemap : public Texture
 {
 private:

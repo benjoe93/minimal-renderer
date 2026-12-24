@@ -4,6 +4,9 @@
 
 class Renderer;
 
+/**
+ * Base class for a demo scene. Override OnUpdate, OnRender and OnImGuiRender.
+ */
 class Scene
 {
 protected:

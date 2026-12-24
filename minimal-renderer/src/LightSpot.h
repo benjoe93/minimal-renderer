@@ -5,6 +5,9 @@
 class VertexBuffer;
 class Material;
 
+/**
+ * Cone-shaped light with distance falloff. Inner and outer angles are full cone angles in degrees.
+ */
 class SpotLight : public Light
 {
 private:

@@ -8,6 +8,10 @@
 
 #include "Scene.h"
 
+/**
+ * Maps scene names to factory functions.
+ * Scenes add themselves with REGISTER_SCENE and need a static StaticName().
+ */
 class SceneRegistry {
 public:
     using SceneFactory = std::function<std::unique_ptr<Scene>()>;

@@ -13,6 +13,10 @@ class RenderBuffer;
 class Framebuffer;
 enum class CubeSide;
 
+/**
+ * Singleton that owns and caches textures, cubemaps and shaders, and hot-reloads changed shaders.
+ * Returned pointers are non-owning.
+ */
 class ResourceManager
 {
 private:

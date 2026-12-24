@@ -11,6 +11,9 @@
 
 class Material;
 
+/**
+ * Per-vertex data layout of a Mesh: attribute 0 position, 1 normal, 2 texture coordinates.
+ */
 struct Vertex
 {
     glm::vec3 position;
@@ -18,6 +21,9 @@ struct Vertex
     glm::vec2 tex_coords;
 };
 
+/**
+ * Indexed geometry on the GPU (VAO, VBO, EBO) with the ID of the material slot it uses.
+ */
 class Mesh
 {
 private:

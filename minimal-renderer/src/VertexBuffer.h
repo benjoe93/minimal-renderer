@@ -1,6 +1,9 @@
 #pragma once
 #include <glad/glad.h>
 
+/**
+ * Static vertex buffer (VBO) holding raw vertex data.
+ */
 class VertexBuffer
 {
 private:

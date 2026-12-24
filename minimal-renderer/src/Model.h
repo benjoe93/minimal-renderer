@@ -11,6 +11,9 @@ class Mesh;
 class Material;
 class Texture2D;
 
+/**
+ * Location, rotation (Euler angles in degrees) and scale.
+ */
 struct Transform
 {
     glm::vec3 location = glm::vec3(0.0f);
@@ -18,6 +21,10 @@ struct Transform
     glm::vec3 scale    = glm::vec3(1.0f);
 };
 
+/**
+ * A set of meshes sharing one transform, loaded from a file with Assimp or built from existing meshes.
+ * Materials are assigned per slot. The file's node transforms are not applied.
+ */
 class Model
 {
 private:

@@ -2,6 +2,9 @@
 #include <glad/glad.h>
 #include "Texture.h"
 
+/**
+ * Empty color texture that a framebuffer renders into and shaders can sample afterwards.
+ */
 class RenderTarget : public Texture
 {
 public:

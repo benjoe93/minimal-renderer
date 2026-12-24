@@ -1,6 +1,9 @@
 #pragma once
 #include "Renderer.h"
 
+/**
+ * Depth24/stencil8 renderbuffer for framebuffer attachments that are never sampled in a shader.
+ */
 class RenderBuffer
 {
 private:

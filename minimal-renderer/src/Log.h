@@ -1,12 +1,11 @@
-//
-// Created by benjoe on 18/12/2026.
-//
-
 #pragma once
 #include <format>
 #include <string>
 #include <string_view>
 
+/**
+ * Logging to the console, a log file and an in-app window. Entries below log_level are dropped.
+ */
 namespace Log {
     enum class Level {
         TRACE,

@@ -5,6 +5,9 @@
 class VertexBuffer;
 class Material;
 
+/**
+ * Light with parallel rays along one direction, like the sun. Position only places the marker quad.
+ */
 class DirectionalLight : public Light
 {
 private:

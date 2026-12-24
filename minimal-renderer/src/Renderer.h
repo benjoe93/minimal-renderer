@@ -98,6 +98,10 @@ namespace GLDebug {
     };
 #pragma endregion
 
+/**
+ * Singleton that issues draw calls, controls global GL render state, tracks frame time
+ * and uploads the per-frame camera data.
+ */
 class Renderer {
     private:
         glm::vec4 m_background_color = { 0.1f, 0.1f, 0.1f, 1.0f };

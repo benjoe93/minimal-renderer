@@ -2,6 +2,9 @@
 #include <string>
 #include "Texture.h"
 
+/**
+ * Mipmapped, repeating 2D texture loaded from an image file. The ID is 0 if loading fails.
+ */
 class Texture2D : public Texture
 {
 private:

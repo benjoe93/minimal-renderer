@@ -1,6 +1,10 @@
 #pragma once
 #include <glad/glad.h>
 
+/**
+ * Element buffer (EBO) holding indices into a vertex buffer. Each unique vertex is stored once in the VBO,
+ * and the indices define which vertices form each triangle.
+ */
 class IndexBuffer
 {
 private:

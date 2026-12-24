@@ -7,6 +7,10 @@
 #include "Texture.h"
 #include "UniformBufferObject.h"
 
+/**
+ * A shader plus the uniform values and textures to apply when drawing with it.
+ * Shader and textures are not owned. Uniform buffers added here affect the shared shader, not just this material.
+ */
 class Material
 {
 private:
