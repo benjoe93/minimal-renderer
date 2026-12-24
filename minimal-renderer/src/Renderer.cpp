@@ -4,6 +4,7 @@
 #include "IndexBuffer.h"
 #include "Shader.h"
 #include "Camera.h"
+#include "UniformBlocks.h"
 
 #include "Renderer.h"
 #include "Log.h"
@@ -211,7 +212,7 @@ GLint Renderer::GetMaxVertexAttribs() const {
 // SetRange attaches it to binding point 0 once; that binding is global and outlives scene switches.
 void Renderer::Init() {
     m_frame_buffer = std::make_unique<UniformBufferObject>(sizeof(FrameData));
-    m_frame_buffer->SetRange(k_frame_binding, 0, sizeof(FrameData));
+    m_frame_buffer->SetRange(k_frame_data_block.binding_point, 0, sizeof(FrameData));
 }
 
 // Deletes the buffer while the context still exists (call before glfwTerminate).

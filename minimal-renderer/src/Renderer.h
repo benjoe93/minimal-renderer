@@ -112,7 +112,6 @@ class Renderer {
         double m_last_frame = 0.0;
 
         // Per-frame uniform buffer and the binding point reserved for it
-        static constexpr GLuint k_frame_binding = 0;
         std::unique_ptr<UniformBufferObject> m_frame_buffer;
 
     private:

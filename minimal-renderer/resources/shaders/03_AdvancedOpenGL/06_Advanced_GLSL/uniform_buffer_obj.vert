@@ -1,9 +1,10 @@
 #version 330 core
 layout (location = 0) in vec3 aPos;
 
-layout (std140) uniform matrices {
-    mat4 projection;
+layout (std140) uniform FrameData {
     mat4 view;
+    mat4 projection;
+    vec4 camera_position;
 };
 
 uniform mat4 model;

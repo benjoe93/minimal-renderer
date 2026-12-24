@@ -9,12 +9,10 @@ class SceneAdvancedGLSL : public Scene
 {
 private:
     std::vector<Model*> m_objects;
-    std::unique_ptr<UniformBufferObject> m_uniform_buffer = nullptr;
-
 
 public:
     SceneAdvancedGLSL();
-    ~SceneAdvancedGLSL();
+    ~SceneAdvancedGLSL() override;
 
     static std::string StaticName() { return "21_AdvancedGLSL"; }
 

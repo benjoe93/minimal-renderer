@@ -5,6 +5,7 @@
 #include <utility>
 
 #include "Shader.h"
+#include "UniformBlocks.h"
 
 #include "Log.h"
 
@@ -167,7 +168,8 @@ void Shader::PrintShaderFiles() const {
 }
 
 void Shader::BindUniformBuffer(const std::string &block_name, UniformBufferObject *buffer) {
-    const auto binding_point = static_cast<GLuint>(u_uniform_buffers.size());
+    const auto binding_point = static_cast<GLuint>(k_uniform_blocks.size() + u_uniform_buffers.size());
+
     if (m_renderer_id != 0) {
         const GLuint block_index = GetUniformBlockIndex(block_name);
         if (block_index == GL_INVALID_INDEX) {
@@ -204,6 +206,7 @@ GLuint Shader::BuildShader() {
     const bool is_geometry_ok = m_geometry_path.empty() ||
                                 compile_file(m_geometry_path, ShaderType::GEOMETRY, geometry);
 
+    // Linking
     GLuint program_id = 0;
     if (is_vert_compiled && is_frag_compiled && is_geometry_ok) {
         GLCall(program_id = glCreateProgram());
@@ -222,6 +225,16 @@ GLuint Shader::BuildShader() {
             Log::Add(Log::Level::ERROR, k_log_shader, "SHADER::PROGRAM::LINKING_FAILED\n{}", info_log);
             GLCall(glDeleteProgram(program_id));
             program_id = 0;
+        }
+    }
+
+    if (program_id != 0) {
+        for (const auto& [name, binding_point] : k_uniform_blocks) {
+            GLuint index;
+            GLCall(index = glGetUniformBlockIndex(program_id, name));
+            if (index != GL_INVALID_INDEX) {
+                GLCall(glUniformBlockBinding(program_id, index, binding_point));
+            }
         }
     }
 
@@ -277,7 +290,7 @@ void Shader::ApplyUniformBlockBindings() {
             Log::Add(Log::Level::WARNING, k_log_shader, "Uniform block '{}' doesn't exist!", block_name);
             continue;
         }
-        GLCall(glUniformBlockBinding(m_renderer_id, block_index, binding_point));
+        GLCall(glUniformBlockBinding(m_renderer_id, block_index, static_cast<GLuint>(k_uniform_blocks.size()) + binding_point));
     }
 }
 
