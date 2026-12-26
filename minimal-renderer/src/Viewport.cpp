@@ -34,13 +34,13 @@ Viewport::~Viewport() = default;
 
 void Viewport::Bind() {
     m_framebuffer->Bind();
-    GLCall(glViewport(0, 0, m_width, m_height));
+    glViewport(0, 0, m_width, m_height);
 }
 
 void Viewport::Unbind() {
     m_framebuffer->Unbind();
     auto& renderer = Renderer::Get();
-    GLCall(glViewport(0, 0, AppState::Get().GetScreenWidth(), AppState::Get().GetScreenHeight()));
+    glViewport(0, 0, AppState::Get().GetScreenWidth(), AppState::Get().GetScreenHeight());
 }
 
 void Viewport::Resize(int width, int height) {

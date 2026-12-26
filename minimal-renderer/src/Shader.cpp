@@ -31,7 +31,7 @@ Shader::Shader(std::string vertex_path, std::string fragment_path, std::string g
 
 Shader::~Shader() {
     if (m_renderer_id != 0) {
-        GLCall(glDeleteProgram(m_renderer_id));
+        glDeleteProgram(m_renderer_id);
     }
 }
 
@@ -41,7 +41,7 @@ bool Shader::Reload() {
         Log::Add(Log::Level::ERROR, k_log_shader, "SHADER::RELOAD_FAILED");
         return false;
     }
-    GLCall(glDeleteProgram(m_renderer_id));
+    glDeleteProgram(m_renderer_id);
     m_renderer_id = shader_id;
 
     m_uniform_cache.clear();
@@ -80,7 +80,7 @@ Shader& Shader::operator=(Shader&& other) noexcept {
     if (this == &other) return *this;
 
     if (m_renderer_id != 0) {
-        GLCall(glDeleteProgram(m_renderer_id));
+        glDeleteProgram(m_renderer_id);
     }
     m_renderer_id = std::exchange(other.m_renderer_id, 0);
 
@@ -96,11 +96,11 @@ Shader& Shader::operator=(Shader&& other) noexcept {
 }
 
 void Shader::Bind() const {
-    GLCall(glUseProgram(m_renderer_id));
+    glUseProgram(m_renderer_id);
 }
 
 void Shader::Unbind() const {
-    GLCall(glUseProgram(0));
+    glUseProgram(0);
 }
 
 bool Shader::GetUniformLocation(const std::string &name, int &location) const {
@@ -113,7 +113,7 @@ bool Shader::GetUniformLocation(const std::string &name, int &location) const {
         return location != -1;
     }
 
-    GLCall(location = glGetUniformLocation(m_renderer_id, name.c_str()));
+    location = glGetUniformLocation(m_renderer_id, name.c_str());
     m_uniform_cache[name] = location;
 
     if (location == -1) {
@@ -126,37 +126,37 @@ bool Shader::GetUniformLocation(const std::string &name, int &location) const {
 
 void Shader::SetUniform(const std::string &name, bool value) {
     if (int location; GetUniformLocation(name, location)) {
-        GLCall(glUniform1i(location, static_cast<int>(value)));
+        glUniform1i(location, static_cast<int>(value));
     }
 }
 
 void Shader::SetUniform(const std::string &name, int value) {
     if (int location; GetUniformLocation(name, location)) {
-        GLCall(glUniform1i(location, value));
+        glUniform1i(location, value);
     }
 }
 
 void Shader::SetUniform(const std::string &name, float value) {
     if (int location; GetUniformLocation(name, location)) {
-        GLCall(glUniform1f(location, value));
+        glUniform1f(location, value);
     }
 }
 
 void Shader::SetUniform(const std::string &name, float x, float y, float z) {
     if (int location; GetUniformLocation(name, location)) {
-        GLCall(glUniform3f(location, x, y, z));
+        glUniform3f(location, x, y, z);
     }
 }
 
 void Shader::SetUniform(const std::string &name, float x, float y, float z, float w) {
     if (int location; GetUniformLocation(name, location)) {
-        GLCall(glUniform4f(location, x, y, z, w));
+        glUniform4f(location, x, y, z, w);
     }
 }
 
 void Shader::SetUniform(const std::string &name, const glm::mat4 &value) {
     if (int location; GetUniformLocation(name, location)) {
-        GLCall(glUniformMatrix4fv(location, 1, GL_FALSE, glm::value_ptr(value)));
+        glUniformMatrix4fv(location, 1, GL_FALSE, glm::value_ptr(value));
     }
 }
 
@@ -177,16 +177,16 @@ void Shader::BindUniformBuffer(const std::string &block_name, UniformBufferObjec
             return;
         }
         // Connect shader block to binding point
-        GLCall(glUniformBlockBinding(m_renderer_id, block_index, binding_point));
+        glUniformBlockBinding(m_renderer_id, block_index, binding_point);
     }
     u_uniform_buffers.emplace_back(block_name, buffer);
     // Bind the actual buffer to that binding point
-    GLCall(glBindBufferBase(GL_UNIFORM_BUFFER, binding_point, buffer->GetId()));
+    glBindBufferBase(GL_UNIFORM_BUFFER, binding_point, buffer->GetId());
 }
 
 GLuint Shader::GetUniformBlockIndex(const std::string &block_name) const {
     GLuint idx;
-    GLCall(idx = glGetUniformBlockIndex(m_renderer_id, block_name.c_str()));
+    idx = glGetUniformBlockIndex(m_renderer_id, block_name.c_str());
     return idx;
 }
 
@@ -209,21 +209,21 @@ GLuint Shader::BuildShader() {
     // Linking
     GLuint program_id = 0;
     if (is_vert_compiled && is_frag_compiled && is_geometry_ok) {
-        GLCall(program_id = glCreateProgram());
-        GLCall(glAttachShader(program_id, vertex));
-        GLCall(glAttachShader(program_id, fragment));
+        program_id = glCreateProgram();
+        glAttachShader(program_id, vertex);
+        glAttachShader(program_id, fragment);
         if (geometry != 0) {
-            GLCall(glAttachShader(program_id, geometry));
+            glAttachShader(program_id, geometry);
         }
-        GLCall(glLinkProgram(program_id));
+        glLinkProgram(program_id);
 
         GLint success;
-        GLCall(glGetProgramiv(program_id, GL_LINK_STATUS, &success));
+        glGetProgramiv(program_id, GL_LINK_STATUS, &success);
         if (!success) {
             char info_log[512];
-            GLCall(glGetProgramInfoLog(program_id, 512, nullptr, info_log));
+            glGetProgramInfoLog(program_id, 512, nullptr, info_log);
             Log::Add(Log::Level::ERROR, k_log_shader, "SHADER::PROGRAM::LINKING_FAILED\n{}", info_log);
-            GLCall(glDeleteProgram(program_id));
+            glDeleteProgram(program_id);
             program_id = 0;
         }
     }
@@ -231,17 +231,17 @@ GLuint Shader::BuildShader() {
     if (program_id != 0) {
         for (const auto& [name, binding_point] : k_uniform_blocks) {
             GLuint index;
-            GLCall(index = glGetUniformBlockIndex(program_id, name));
+            index = glGetUniformBlockIndex(program_id, name);
             if (index != GL_INVALID_INDEX) {
-                GLCall(glUniformBlockBinding(program_id, index, binding_point));
+                glUniformBlockBinding(program_id, index, binding_point);
             }
         }
     }
 
     // The shaders are linked into the program now; deleting 0 is ignored
-    GLCall(glDeleteShader(vertex));
-    GLCall(glDeleteShader(fragment));
-    GLCall(glDeleteShader(geometry));
+    glDeleteShader(vertex);
+    glDeleteShader(fragment);
+    glDeleteShader(geometry);
 
     return program_id;
 }
@@ -263,17 +263,17 @@ std::string Shader::LoadShaderCode(const std::string &file_path) {
 
 bool Shader::CompileShader(const char *shader_code, ShaderType shader_type, GLuint &shader_id) {
     GLuint temp = 0;
-    GLCall(temp = glCreateShader(static_cast<GLenum>(shader_type)));
-    GLCall(glShaderSource(temp, 1, &shader_code, nullptr));
-    GLCall(glCompileShader(temp));
+    temp = glCreateShader(static_cast<GLenum>(shader_type));
+    glShaderSource(temp, 1, &shader_code, nullptr);
+    glCompileShader(temp);
 
     GLint success;
-    GLCall(glGetShaderiv(temp, GL_COMPILE_STATUS, &success));
+    glGetShaderiv(temp, GL_COMPILE_STATUS, &success);
     if (!success) {
         char info_log[512];
-        GLCall(glGetShaderInfoLog(temp, 512, nullptr, info_log));
+        glGetShaderInfoLog(temp, 512, nullptr, info_log);
         Log::Add(Log::Level::ERROR, k_log_shader, "SHADER::{}::COMPILATION_FAILED\n{}", StageName(shader_type), info_log);
-        GLCall(glDeleteShader(temp));
+        glDeleteShader(temp);
         return false;
     }
 
@@ -290,7 +290,7 @@ void Shader::ApplyUniformBlockBindings() {
             Log::Add(Log::Level::WARNING, k_log_shader, "Uniform block '{}' doesn't exist!", block_name);
             continue;
         }
-        GLCall(glUniformBlockBinding(m_renderer_id, block_index, static_cast<GLuint>(k_uniform_blocks.size()) + binding_point));
+        glUniformBlockBinding(m_renderer_id, block_index, static_cast<GLuint>(k_uniform_blocks.size()) + binding_point);
     }
 }
 

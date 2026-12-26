@@ -6,13 +6,13 @@
 constexpr Log::Group k_log_framebuffer{"Framebuffer"};
 
 Framebuffer::Framebuffer() {
-    GLCall(glGenFramebuffers(1, &m_renderer_id));
-    GLCall(glBindFramebuffer(GL_FRAMEBUFFER, m_renderer_id));
+    glGenFramebuffers(1, &m_renderer_id);
+    glBindFramebuffer(GL_FRAMEBUFFER, m_renderer_id);
 }
 
 Framebuffer::~Framebuffer() {
     if (m_renderer_id != 0) {
-        GLCall(glDeleteFramebuffers(1, &m_renderer_id));
+        glDeleteFramebuffers(1, &m_renderer_id);
     }
 }
 
@@ -27,7 +27,7 @@ Framebuffer& Framebuffer::operator=(Framebuffer&& other) noexcept {
     if (this == &other) return *this;
 
     if (m_renderer_id != 0) {
-        GLCall(glDeleteFramebuffers(1, &m_renderer_id));
+        glDeleteFramebuffers(1, &m_renderer_id);
     }
     m_renderer_id = std::exchange(other.m_renderer_id, 0);
     m_width = other.m_width;
@@ -38,11 +38,11 @@ Framebuffer& Framebuffer::operator=(Framebuffer&& other) noexcept {
 }
 
 void Framebuffer::Bind() const {
-    GLCall(glBindFramebuffer(GL_FRAMEBUFFER, m_renderer_id));
+    glBindFramebuffer(GL_FRAMEBUFFER, m_renderer_id);
 }
 
 void Framebuffer::Unbind() const {
-    GLCall(glBindFramebuffer(GL_FRAMEBUFFER, 0));
+    glBindFramebuffer(GL_FRAMEBUFFER, 0);
 }
 
 void Framebuffer::Resize(GLuint width, GLuint height) {
@@ -67,14 +67,12 @@ void Framebuffer::Resize(GLuint width, GLuint height) {
 void Framebuffer::AttachRenderTarget(AttachmentTarget target, GLuint width, GLuint height, GLuint nr_channels) {
     m_render_targets[target] = std::make_unique<RenderTarget>(width, height, nr_channels);
 
-    GLCall(
-        glFramebufferTexture2D(
-            GL_FRAMEBUFFER,
-            static_cast<GLenum>(target),
-            GL_TEXTURE_2D,
-            m_render_targets[target].get()->GetId(),
-            0
-        )
+    glFramebufferTexture2D(
+        GL_FRAMEBUFFER,
+        static_cast<GLenum>(target),
+        GL_TEXTURE_2D,
+        m_render_targets[target].get()->GetId(),
+        0
     );
 
     Validate();
@@ -83,13 +81,11 @@ void Framebuffer::AttachRenderTarget(AttachmentTarget target, GLuint width, GLui
 void Framebuffer::AttachRenderBuffer(AttachmentTarget target, GLuint width, GLuint height) {
     m_render_buffers[target] = std::make_unique<RenderBuffer>(width, height);
 
-    GLCall(
-        glFramebufferRenderbuffer(
-            GL_FRAMEBUFFER,
-            static_cast<GLenum>(target),
-            GL_RENDERBUFFER,
-            m_render_buffers[target].get()->GetId()
-        )
+    glFramebufferRenderbuffer(
+        GL_FRAMEBUFFER,
+        static_cast<GLenum>(target),
+        GL_RENDERBUFFER,
+        m_render_buffers[target].get()->GetId()
     );
 
     Validate();

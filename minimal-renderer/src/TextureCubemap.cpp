@@ -13,8 +13,8 @@ constexpr Log::Group k_log_texture{"Texture"};
 TextureCubemap::TextureCubemap(const std::unordered_map<CubeSide, std::string>& side_source, bool vertical_flip)
     : Texture(0, 0, 0), m_textures_paths(side_source), m_vertical_flip(vertical_flip)
 {
-    GLCall(glGenTextures(1, &m_renderer_id));
-    GLCall(glBindTexture(GL_TEXTURE_CUBE_MAP, m_renderer_id));
+    glGenTextures(1, &m_renderer_id);
+    glBindTexture(GL_TEXTURE_CUBE_MAP, m_renderer_id);
 
     LoadTextureForSide(CubeSide::RIGHT, CubePosition::POSITIVE_X);
     LoadTextureForSide(CubeSide::LEFT, CubePosition::NEGATIVE_X);
@@ -25,22 +25,22 @@ TextureCubemap::TextureCubemap(const std::unordered_map<CubeSide, std::string>& 
     LoadTextureForSide(CubeSide::FRONT, CubePosition::POSITIVE_Z);
     LoadTextureForSide(CubeSide::BACK, CubePosition::NEGATIVE_Z);
 
-    GLCall(glTexParameteri(GL_TEXTURE_CUBE_MAP, GL_TEXTURE_MAG_FILTER, GL_LINEAR));
-    GLCall(glTexParameteri(GL_TEXTURE_CUBE_MAP, GL_TEXTURE_MIN_FILTER, GL_LINEAR));
-    GLCall(glTexParameteri(GL_TEXTURE_CUBE_MAP, GL_TEXTURE_WRAP_S, GL_CLAMP_TO_EDGE));
-    GLCall(glTexParameteri(GL_TEXTURE_CUBE_MAP, GL_TEXTURE_WRAP_T, GL_CLAMP_TO_EDGE));
-    GLCall(glTexParameteri(GL_TEXTURE_CUBE_MAP, GL_TEXTURE_WRAP_R, GL_CLAMP_TO_EDGE));
+    glTexParameteri(GL_TEXTURE_CUBE_MAP, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
+    glTexParameteri(GL_TEXTURE_CUBE_MAP, GL_TEXTURE_MIN_FILTER, GL_LINEAR);
+    glTexParameteri(GL_TEXTURE_CUBE_MAP, GL_TEXTURE_WRAP_S, GL_CLAMP_TO_EDGE);
+    glTexParameteri(GL_TEXTURE_CUBE_MAP, GL_TEXTURE_WRAP_T, GL_CLAMP_TO_EDGE);
+    glTexParameteri(GL_TEXTURE_CUBE_MAP, GL_TEXTURE_WRAP_R, GL_CLAMP_TO_EDGE);
 }
 
 void TextureCubemap::Bind(GLuint slot) const
 {
-    GLCall(glActiveTexture(GL_TEXTURE0 + slot));
-    GLCall(glBindTexture(GL_TEXTURE_CUBE_MAP, m_renderer_id));
+    glActiveTexture(GL_TEXTURE0 + slot);
+    glBindTexture(GL_TEXTURE_CUBE_MAP, m_renderer_id);
 }
 
 void TextureCubemap::Unbind() const
 {
-    GLCall(glBindTexture(GL_TEXTURE_CUBE_MAP, 0));
+    glBindTexture(GL_TEXTURE_CUBE_MAP, 0);
 }
 
 void TextureCubemap::LoadTextureForSide(CubeSide side, CubePosition position)
@@ -76,7 +76,7 @@ void TextureCubemap::LoadTextureForSide(CubeSide side, CubePosition position)
 
     GLenum format = (nr_channels == 4) ? GL_RGBA : GL_RGB;
 
-    GLCall(glTexImage2D(static_cast<GLenum>(position), 0, format, width, height, 0, format, GL_UNSIGNED_BYTE, data ));
+    glTexImage2D(static_cast<GLenum>(position), 0, format, width, height, 0, format, GL_UNSIGNED_BYTE, data );
 
     stbi_image_free(data);
 }

@@ -12,7 +12,7 @@ void Texture2D::LoadTexture(bool vertical_flip)
 {
     stbi_set_flip_vertically_on_load(vertical_flip);
 
-    GLCall(glGenTextures(1, &m_renderer_id));
+    glGenTextures(1, &m_renderer_id);
 
     int width, height, nr_channels;
     unsigned char* data = stbi_load(m_filepath.c_str(), &width, &height, &nr_channels, 0);
@@ -20,7 +20,7 @@ void Texture2D::LoadTexture(bool vertical_flip)
     if (!data)
     {
         Log::Add(Log::Level::ERROR, k_log_texture, "Failed to load texture: {}", m_filepath);
-        GLCall(glDeleteTextures(1, &m_renderer_id));
+        glDeleteTextures(1, &m_renderer_id);
         m_renderer_id = 0;  // Mark as invalid
         return;
     }
@@ -30,7 +30,7 @@ void Texture2D::LoadTexture(bool vertical_flip)
     {
         Log::Add(Log::Level::ERROR, k_log_texture, "Invalid texture dimensions for: {}", m_filepath);
         stbi_image_free(data);
-        GLCall(glDeleteTextures(1, &m_renderer_id));
+        glDeleteTextures(1, &m_renderer_id);
         m_renderer_id = 0;
         return;
     }
@@ -41,14 +41,14 @@ void Texture2D::LoadTexture(bool vertical_flip)
 
     const GLenum format = GetFormat();
 
-    GLCall(glBindTexture(GL_TEXTURE_2D, m_renderer_id));
-    GLCall(glTexImage2D(GL_TEXTURE_2D, 0, format, m_width, m_height, 0, format, GL_UNSIGNED_BYTE, data));
-    GLCall(glGenerateMipmap(GL_TEXTURE_2D));
+    glBindTexture(GL_TEXTURE_2D, m_renderer_id);
+    glTexImage2D(GL_TEXTURE_2D, 0, format, m_width, m_height, 0, format, GL_UNSIGNED_BYTE, data);
+    glGenerateMipmap(GL_TEXTURE_2D);
 
-    GLCall(glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_REPEAT));
-    GLCall(glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_REPEAT));
-    GLCall(glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_LINEAR_MIPMAP_LINEAR));
-    GLCall(glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_LINEAR));
+    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_REPEAT);
+    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_REPEAT);
+    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_LINEAR_MIPMAP_LINEAR);
+    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
 
     stbi_image_free(data);
 }

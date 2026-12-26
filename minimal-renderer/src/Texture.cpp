@@ -10,7 +10,7 @@ Texture::~Texture()
 {
     if (m_renderer_id != 0)
     {
-        GLCall(glDeleteTextures(1, &m_renderer_id));
+        glDeleteTextures(1, &m_renderer_id);
         m_renderer_id = 0;
     }
 }
@@ -31,7 +31,7 @@ Texture& Texture::operator=(Texture&& other) noexcept
         // Clean up existing resource
         if (m_renderer_id != 0)
         {
-            GLCall(glDeleteTextures(1, &m_renderer_id));
+            glDeleteTextures(1, &m_renderer_id);
         }
 
         // Move the new resource
@@ -47,13 +47,13 @@ Texture& Texture::operator=(Texture&& other) noexcept
 
 void Texture::Bind(GLuint slot) const
 {
-    GLCall(glActiveTexture(GL_TEXTURE0 + slot));
-    GLCall(glBindTexture(GL_TEXTURE_2D, m_renderer_id));
+    glActiveTexture(GL_TEXTURE0 + slot);
+    glBindTexture(GL_TEXTURE_2D, m_renderer_id);
 }
 
 void Texture::Unbind() const
 {
-    GLCall(glBindTexture(GL_TEXTURE_2D, 0));
+    glBindTexture(GL_TEXTURE_2D, 0);
 }
 
 GLenum Texture::GetFormat() const
@@ -69,10 +69,10 @@ GLenum Texture::GetFormat() const
 
 void Texture::SetWrappingHorizontal(GLint new_wrapping)
 {
-    GLCall(glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, new_wrapping));
+    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, new_wrapping);
 }
 
 void Texture::SetWrappingVertical(GLint new_wrapping)
 {
-    GLCall(glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, new_wrapping));
+    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, new_wrapping);
 }

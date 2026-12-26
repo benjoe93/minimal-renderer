@@ -5,14 +5,14 @@
 VertexArray::VertexArray()
     : m_renderer_id(0)
 {
-    GLCall(glGenVertexArrays(1, &m_renderer_id));
+    glGenVertexArrays(1, &m_renderer_id);
 }
 
 VertexArray::~VertexArray()
 {
     if (m_renderer_id != 0)
     {
-        GLCall(glDeleteVertexArrays(1, &m_renderer_id));
+        glDeleteVertexArrays(1, &m_renderer_id);
     }
 }
 
@@ -29,7 +29,7 @@ VertexArray& VertexArray::operator=(VertexArray&& other) noexcept
         // Clean up existing resource
         if (m_renderer_id != 0)
         {
-            GLCall(glDeleteVertexArrays(1, &m_renderer_id));
+            glDeleteVertexArrays(1, &m_renderer_id);
         }
 
         // Move new resource
@@ -43,16 +43,16 @@ void VertexArray::SetLayout(const VertexBuffer& vbo, GLuint layout, GLint size, 
 {
     Bind();
     vbo.Bind();
-    GLCall(glVertexAttribPointer(layout, size, type, normalize, stride, offset));
-    GLCall(glEnableVertexAttribArray(layout));
+    glVertexAttribPointer(layout, size, type, normalize, stride, offset);
+    glEnableVertexAttribArray(layout);
 }
 
 void VertexArray::Bind() const
 {
-    GLCall(glBindVertexArray(m_renderer_id));
+    glBindVertexArray(m_renderer_id);
 }
 
 void VertexArray::Unbind() const
 {
-    GLCall(glBindVertexArray(0));
+    glBindVertexArray(0);
 }

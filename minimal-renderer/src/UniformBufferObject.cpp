@@ -7,10 +7,10 @@ constexpr Log::Group k_log_uniform_buffer{"UniformBuffer"};
 UniformBufferObject::UniformBufferObject(GLsizeiptr size)
     : m_renderer_id(0), m_size(size)
 {
-    GLCall(glGenBuffers(1, &m_renderer_id));
+    glGenBuffers(1, &m_renderer_id);
     Bind();
     // Allocate only; data arrives later. DYNAMIC: rewritten often and read by many draws.
-    GLCall(glBufferData(GL_UNIFORM_BUFFER, size, nullptr, GL_DYNAMIC_DRAW));
+    glBufferData(GL_UNIFORM_BUFFER, size, nullptr, GL_DYNAMIC_DRAW);
     Unbind();
 }
 
@@ -18,7 +18,7 @@ UniformBufferObject::~UniformBufferObject()
 {
     if (m_renderer_id != 0)
     {
-        GLCall(glDeleteBuffers(1, &m_renderer_id));
+        glDeleteBuffers(1, &m_renderer_id);
     }
 }
 
@@ -37,7 +37,7 @@ UniformBufferObject& UniformBufferObject::operator=(UniformBufferObject&& other)
         // Clean up existing resource
         if (m_renderer_id != 0)
         {
-            GLCall(glDeleteBuffers(1, &m_renderer_id));
+            glDeleteBuffers(1, &m_renderer_id);
         }
 
         // Move new resource
@@ -52,17 +52,17 @@ UniformBufferObject& UniformBufferObject::operator=(UniformBufferObject&& other)
 
 void UniformBufferObject::Bind() const
 {
-    GLCall(glBindBuffer(GL_UNIFORM_BUFFER, m_renderer_id));
+    glBindBuffer(GL_UNIFORM_BUFFER, m_renderer_id);
 }
 
 void UniformBufferObject::Unbind() const
 {
-    GLCall(glBindBuffer(GL_UNIFORM_BUFFER, 0));
+    glBindBuffer(GL_UNIFORM_BUFFER, 0);
 }
 
 void UniformBufferObject::SetRange(GLuint idx, GLintptr offset, GLsizeiptr size) const
 {
-    GLCall(glBindBufferRange(GL_UNIFORM_BUFFER, idx, m_renderer_id, offset, size));
+    glBindBufferRange(GL_UNIFORM_BUFFER, idx, m_renderer_id, offset, size);
 }
 
 void UniformBufferObject::StoreData(GLintptr offset, GLsizeiptr size, const void* data) const
@@ -74,5 +74,5 @@ void UniformBufferObject::StoreData(GLintptr offset, GLsizeiptr size, const void
     }
 
     Bind();
-    GLCall(glBufferSubData(GL_UNIFORM_BUFFER, offset, size, data));
+    glBufferSubData(GL_UNIFORM_BUFFER, offset, size, data);
 }
