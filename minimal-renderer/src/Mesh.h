@@ -1,5 +1,4 @@
 #pragma once
-#include <iostream>
 #include <vector>
 
 #include <glm/glm.hpp>
@@ -47,5 +46,5 @@ public:
     IndexBuffer& GetIndexBuffer() const { return *m_ebo; }
 
     uint32_t GetMaterialSlotId() const { return m_material_slot_id; }
-    void SetMaterialSlotId(uint32_t slot_id) { m_material_slot_id = slot_id; }
+    void SetMaterialSlotId(const uint32_t slot_id) { m_material_slot_id = slot_id; }
 };

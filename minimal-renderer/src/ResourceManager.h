@@ -4,13 +4,12 @@
 #include <string>
 #include <glad/glad.h>
 
+
 class Texture2D;
 class TextureCubemap;
 class Shader;
 class Material;
-class RenderTarget;
-class RenderBuffer;
-class Framebuffer;
+class ModelData;
 enum class CubeSide;
 
 /**
@@ -32,6 +31,7 @@ private:
     std::unordered_map<std::string, std::unique_ptr<Texture2D>> m_textures_2d;
     std::unordered_map<std::string, std::unique_ptr<TextureCubemap>> m_cubemaps;
     std::unordered_map<std::string, std::unique_ptr<Shader>> m_shaders;
+    std::unordered_map<std::string, std::unique_ptr<ModelData>> m_model_data;
 
 public:
     static void Init();
@@ -52,4 +52,6 @@ public:
     // Resource statistics
     size_t GetTextureCount() const { return m_textures_2d.size() + m_cubemaps.size(); }
     size_t GetShaderCount() const { return m_shaders.size(); }
+
+    ModelData* GetModelData(const std::string& file_path);
 };

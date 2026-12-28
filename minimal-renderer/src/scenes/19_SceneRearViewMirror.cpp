@@ -103,8 +103,7 @@ void SceneRearViewMirror::OnRender()
         mvp = projection * model_view;
 
         for (auto& mesh : obj->GetMeshes()) {
-            Material* material = obj->GetMaterialForMesh(mesh.get());
-            if (material) {
+            if (Material* material = obj->GetMaterialForMesh(mesh)) {
                 material->SetUniform("mvp", mvp);
             }
         }
@@ -123,8 +122,7 @@ void SceneRearViewMirror::OnRender()
         mvp = projection * model_view;
 
         for (auto& mesh : obj->GetMeshes()) {
-            Material* material = obj->GetMaterialForMesh(mesh.get());
-            if (material) {
+            if (Material* material = obj->GetMaterialForMesh(mesh)) {
                 material->SetUniform("mvp", mvp);
             }
         }

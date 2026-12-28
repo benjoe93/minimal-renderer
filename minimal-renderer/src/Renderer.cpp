@@ -117,9 +117,7 @@ void Renderer::Draw(const VertexArray& vao, int count, Material* material) const
 
 void Renderer::Draw(Model& obj) {
     for (auto& mesh : obj.GetMeshes()) {
-        Material* material = obj.GetMaterialForMesh(mesh.get());
-
-        if (material) {
+        if (Material* material = obj.GetMaterialForMesh(mesh)) {
             material->Bind();
             mesh->GetVertexArray().Bind();
             glDrawElements(GL_TRIANGLES, static_cast<GLsizei>(mesh->GetIndexBuffer().GetCount()), GL_UNSIGNED_INT, nullptr);

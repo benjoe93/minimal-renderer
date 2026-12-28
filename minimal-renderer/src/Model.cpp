@@ -1,182 +1,78 @@
-#include <iostream>
+#include <ranges>
 #include <assimp/Importer.hpp>
 #include <assimp/scene.h>
-#include <assimp/postprocess.h>
-
-#include "Material.h"
-#include "ResourceManager.h"
 
 #include "Model.h"
 #include "Log.h"
-
-#include <ranges>
+#include "Material.h"
+#include "ModelData.h"
+#include "ResourceManager.h"
 
 constexpr const char* k_default_vert_path = "resources/shaders/02_LoadingMesh/object.vert";
 constexpr const char* k_default_frag_path = "resources/shaders/02_LoadingMesh/object.frag";
 
 constexpr Log::Group k_log_model{"Model"};
 
-void Model::LoadModel(const std::string& path)
-{
-    Assimp::Importer importer;
-    const aiScene* scene = importer.ReadFile(path,
-        aiProcess_Triangulate |
-        aiProcess_FlipUVs |
-        aiProcess_GenNormals |           // Generate normals if missing
-        aiProcess_OptimizeMeshes |       // Merge small meshes
-        aiProcess_JoinIdenticalVertices  // Reduce duplicate vertices
-
-    );
-
-    if (!scene || scene->mFlags & AI_SCENE_FLAGS_INCOMPLETE || !scene->mRootNode)
-    {
-        Log::Add(Log::Level::ERROR, k_log_model, "ASSIMP::{}", importer.GetErrorString());
-        return;
-    }
-
-    m_directory = path.substr(0, path.find_last_of('/'));
-    m_meshes.reserve(scene->mNumMeshes); // pre-allocate space if we know mesh count
-
-    ProcessNode(scene->mRootNode, scene);
-}
-
-void Model::ProcessNode(const aiNode* node, const aiScene* scene)
-{
-    // process all the node's meshes (if any)
-    for (unsigned int i = 0; i < node->mNumMeshes; i++)
-    {
-        aiMesh* mesh = scene->mMeshes[node->mMeshes[i]];
-        m_meshes.push_back(ProcessMesh(mesh, scene));
-    }
-    // then do the same for each of its children
-    for (unsigned int i = 0; i < node->mNumChildren; i++)
-    {
-        ProcessNode(node->mChildren[i], scene);
-    }
-}
-
-std::unique_ptr<Mesh> Model::ProcessMesh(const aiMesh* mesh, const aiScene* scene)
-{
-    std::vector<Vertex> vertices;
-    std::vector<GLuint> indices;
-
-    // pre-allocate to avoid reallocations
-    vertices.reserve(mesh->mNumVertices);
-    indices.reserve(mesh->mNumFaces * 3);
-
-    // process vertices
-    for (unsigned int i = 0; i < mesh->mNumVertices; i++)
-    {
-        Vertex vertex{};
-        vertex.position = glm::vec3( mesh->mVertices[i].x, mesh->mVertices[i].y, mesh->mVertices[i].z );
-
-        // Normal
-        if (mesh->HasNormals()) {
-            vertex.normal = glm::vec3( mesh->mNormals[i].x, mesh->mNormals[i].y, mesh->mNormals[i].z );
-        }
-
-        // UVs
-        if (mesh->mTextureCoords[0]) { // check if there are any texture coordinates
-            vertex.tex_coords =  glm::vec2( mesh->mTextureCoords[0][i].x, mesh->mTextureCoords[0][i].y );
-        }
-        else {
-            vertex.tex_coords = glm::vec2(0.0f, 0.0f);
-        }
-
-        vertices.emplace_back(vertex);
-    }
-
-    // process indices
-    for (unsigned int i = 0; i < mesh->mNumFaces; i++) {
-        const aiFace& face = mesh->mFaces[i];
-        for (unsigned int j = 0; j < face.mNumIndices; j++) {
-            indices.push_back(face.mIndices[j]);
-        }
-    }
-
-    // process material
-    const uint32_t slot_id = mesh->mMaterialIndex;
-    if (!HasMaterialSlot(slot_id)) {
-        auto material = std::make_shared<Material>(k_default_vert_path, k_default_frag_path);
-
-        // load textures
-        const aiMaterial* ai_material = scene->mMaterials[slot_id];
-        LoadMaterialTextures(material.get(), ai_material, aiTextureType_DIFFUSE, "material.diffuse");
-        LoadMaterialTextures(material.get(), ai_material, aiTextureType_SPECULAR, "material.specular");
-
-        // Assign to slot
-        SetMaterialSlot(slot_id, std::move(material));
-    }
-
-    // Set slot ID on mesh
-    auto new_mesh = std::make_unique<Mesh>(std::move(vertices), std::move(indices));
-    new_mesh->SetMaterialSlotId(slot_id);
-
-    return new_mesh;
-}
-
-void Model::LoadMaterialTextures(Material* material, const aiMaterial* ai_material, const aiTextureType type, const std::string& type_name)
-{
-    const unsigned int texture_count = ai_material->GetTextureCount(type);
-
-    for (unsigned int i = 0; i < texture_count; i++) {
-        aiString current_path;
-        if (ai_material->GetTexture(type, i, &current_path) != AI_SUCCESS)
-            continue;
-
-        std::string texture_path = current_path.C_Str();  // Move this outside the ifdef
-
-#ifndef NDEBUG
-        Log::Add(Log::Level::DEBUG, k_log_model, "Texture path: {}", texture_path);
-#endif
-
-        if (texture_path.empty())
-            continue;
-
-        std::string full_path = m_directory + '/' + texture_path;
-
-        Texture2D* new_texture = ResourceManager::Get().GetTexture2D(full_path);
-        material->AddTexture(type_name, new_texture);
-    }
-}
-
 Model::Model(const std::string& path, const Transform& transform)
-    :m_transform(transform)
-{
-    LoadModel(path);
+    : m_transform(transform) {
+    // load data from file
+    const auto* model_data = ResourceManager::Get().GetModelData(path);
+
+    for (const auto& mesh : model_data->GetMeshes()) {
+        m_meshes.push_back(mesh.get());
+    }
+
+    // assign materials
+    for (const auto& [slot_id, texture_data] : model_data->GetTextureSlots()) {
+        auto [element, inserted] = m_material_slots.emplace(
+            slot_id,
+            std::make_shared<Material>(
+                k_default_vert_path,
+                k_default_frag_path
+            )
+        );
+
+        const auto material = element->second.get();
+        for (const auto& [uniform_name, filepath] : texture_data) {
+            material->AddTexture2D(filepath, uniform_name);
+        }
+    }
 }
 
-Model::Model(std::vector<std::unique_ptr<Mesh>> meshes, const Transform& transform)
+Model::Model(std::vector<std::unique_ptr<Mesh> > meshes, const Transform& transform)
     : m_transform(transform),
-      m_meshes(std::move(meshes))
-{}
+      m_owned_meshes(std::move(meshes)) {
+    for (const auto& mesh : m_owned_meshes) {
+        m_meshes.push_back(mesh.get());
+    }
+}
 
-void Model::SetTransform(const Transform &new_transform) {
+void Model::SetTransform(const Transform& new_transform) {
     m_transform = new_transform;
     m_matrix_dirty = true;
 }
 
-void Model::SetLocation(const glm::vec3 &new_location) {
+void Model::SetLocation(const glm::vec3& new_location) {
     m_transform.location = new_location;
     m_matrix_dirty = true;
 }
 
-void Model::SetRotation(const glm::vec3 &new_rotation) {
+void Model::SetRotation(const glm::vec3& new_rotation) {
     m_transform.rotation = new_rotation;
     m_matrix_dirty = true;
 }
 
-void Model::SetScale(const glm::vec3 &new_scale) {
+void Model::SetScale(const glm::vec3& new_scale) {
     m_transform.scale = new_scale;
     m_matrix_dirty = true;
 }
 
-void Model::SetLocationOffset(const glm::vec3 &new_location) {
+void Model::SetLocationOffset(const glm::vec3& new_location) {
     m_transform.location += new_location;
     m_matrix_dirty = true;
 }
 
-void Model::SetRotationOffset(const glm::vec3 &new_rotation) {
+void Model::SetRotationOffset(const glm::vec3& new_rotation) {
     m_transform.rotation += new_rotation;
     m_matrix_dirty = true;
 }
@@ -186,36 +82,31 @@ glm::mat4 Model::GetModelMatrix() {
     return m_model_matrix;
 }
 
-void Model::SetMaterialSlot(uint32_t slot_id, std::shared_ptr<Material> material)
-{
+void Model::SetMaterialSlot(const uint32_t slot_id, std::shared_ptr<Material> material) {
     m_material_slots[slot_id] = std::move(material);
 }
 
-Material* Model::GetMaterialSlot(uint32_t slot_id) const
-{
+Material* Model::GetMaterialSlot(const uint32_t slot_id) const {
     if (const auto it = m_material_slots.find(slot_id); it != m_material_slots.end()) {
         return it->second.get();
     }
-    return nullptr;  // Or return default material
+    return nullptr; // Or return default material
 }
 
-bool Model::HasMaterialSlot(uint32_t slot_id) const
-{
+bool Model::HasMaterialSlot(const uint32_t slot_id) const {
     return m_material_slots.contains(slot_id);
 }
 
-Material* Model::GetMaterialForMesh(const Mesh* mesh) const
-{
+Material* Model::GetMaterialForMesh(const Mesh* mesh) const {
     return GetMaterialSlot(mesh->GetMaterialSlotId());
 }
 
-std::vector<Material*> Model::GetAllMaterials() const
-{
+std::vector<Material*> Model::GetAllMaterials() const {
     std::vector<Material*> materials;
     materials.reserve(m_material_slots.size());
 
 
-    for (const auto &material: m_material_slots | std::views::values) {
+    for (const auto& material : m_material_slots | std::views::values) {
         materials.push_back(material.get());
     }
 
@@ -223,8 +114,7 @@ std::vector<Material*> Model::GetAllMaterials() const
 }
 
 
-void Model::UpdateModelMatrix()
-{
+void Model::UpdateModelMatrix() {
     if (!m_matrix_dirty) return;
 
     m_model_matrix = glm::mat4(1.0f);

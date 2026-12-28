@@ -1,13 +1,14 @@
+#include "ResourceManager.h"
 #include <cassert>
 #include <map>
-#include "ResourceManager.h"
 
 #include <ranges>
 
 #include "Framebuffer.h"
+#include "ModelData.h"
+#include "Shader.h"
 #include "Texture2D.h"
 #include "TextureCubemap.h"
-#include "Shader.h"
 
 constexpr Log::Group k_log_resource_manager{"ResourceManager"};
 
@@ -34,7 +35,7 @@ void ResourceManager::ReloadChangedShaders(double delta_time) {
     if (m_reload_time < 1.0) return;
     m_reload_time = 0.0;
 
-    for (const auto& shader: m_shaders | std::views::values) {
+    for (const auto& shader : m_shaders | std::views::values) {
         if (shader->NeedsReload()) {
             shader->Reload();
         }
@@ -42,14 +43,11 @@ void ResourceManager::ReloadChangedShaders(double delta_time) {
 }
 
 Texture2D* ResourceManager::GetTexture2D(const std::string& file_path, bool is_flipped) {
-    auto it = m_textures_2d.find(file_path);
-    if (it != m_textures_2d.end())
+    if (const auto it = m_textures_2d.find(file_path); it != m_textures_2d.end())
         return it->second.get();
 
-    auto new_texture = std::make_unique<Texture2D>(file_path, is_flipped);
-    Texture2D* ptr = new_texture.get();
-    m_textures_2d[file_path] = std::move(new_texture);
-    return ptr;
+    auto [new_it, inserted] = m_textures_2d.emplace(file_path, std::make_unique<Texture2D>(file_path, is_flipped));
+    return new_it->second.get();
 }
 
 TextureCubemap* ResourceManager::GetCubemap(const std::unordered_map<CubeSide, std::string>& side_source) {
@@ -59,40 +57,45 @@ TextureCubemap* ResourceManager::GetCubemap(const std::unordered_map<CubeSide, s
         key += std::to_string(static_cast<int>(side)) + ":" + path + "|";
     }
 
-    auto it = m_cubemaps.find(key);
-    if (it != m_cubemaps.end())
+    if (const auto it = m_cubemaps.find(key); it != m_cubemaps.end())
         return it->second.get();
 
-    auto new_cubemap = std::make_unique<TextureCubemap>(side_source);
-    TextureCubemap* ptr = new_cubemap.get();
-    m_cubemaps[key] = std::move(new_cubemap);
-    return ptr;
+    auto [new_it, inserted] = m_cubemaps.emplace(key, std::make_unique<TextureCubemap>(side_source));
+    return new_it->second.get();
 }
 
-Shader * ResourceManager::GetShader(const std::string &vertex_path, const std::string &fragment_path, const std::string &geometry_path) {
+Shader* ResourceManager::GetShader(const std::string& vertex_path, const std::string& fragment_path,
+                                   const std::string& geometry_path) {
     std::string key = vertex_path + "|" + fragment_path;
     if (!geometry_path.empty()) {
         key = key + "|" + geometry_path;
     }
 
-    auto it = m_shaders.find(key);
-    if (it != m_shaders.end())
+    if (const auto it = m_shaders.find(key); it != m_shaders.end())
         return it->second.get();
 
-    auto new_shader = std::make_unique<Shader>(vertex_path, fragment_path, geometry_path);
-    Shader* ptr = new_shader.get();
-    m_shaders[key] = std::move(new_shader);
-    return ptr;
+    auto [new_it, inserted] = m_shaders.emplace(key, std::make_unique<Shader>(vertex_path, fragment_path, geometry_path));
+    return new_it->second.get();
 }
 
 void ResourceManager::RemoveTexture2D(const std::string& file_path) {
     m_textures_2d.erase(file_path);
 }
 
-void ResourceManager::RemoveShader(const std::string& vertex_path, const std::string& fragment_path, const std::string& geometry_path) {
+void ResourceManager::RemoveShader(const std::string& vertex_path, const std::string& fragment_path,
+                                   const std::string& geometry_path) {
     std::string key = vertex_path + "|" + fragment_path;
     if (!geometry_path.empty()) {
         key = key + "|" + geometry_path;
     }
     m_shaders.erase(key);
+}
+
+ModelData* ResourceManager::GetModelData(const std::string& file_path) {
+    if (const auto it = m_model_data.find(file_path); it != m_model_data.end()) {
+        return it->second.get();
+    }
+
+    auto [new_it, inserted] = m_model_data.emplace(file_path, std::make_unique<ModelData>(file_path));
+    return new_it->second.get();
 }
