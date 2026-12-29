@@ -13,7 +13,7 @@
 
 #include "Renderer.h"
 #include "Camera.h"
-#include "EditorUI.h"
+#include "ui/EditorUI.h"
 #include "Log.h"
 #include "ResourceManager.h"
 #include "SceneRegistry.h"

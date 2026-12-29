@@ -41,7 +41,6 @@ namespace Log {
     void Clear() { entries.clear(); }
 
     void Draw() {
-        //TODO
         ImGui::Begin("Log");
         if (ImGui::Button("Clear")) {
             Clear();

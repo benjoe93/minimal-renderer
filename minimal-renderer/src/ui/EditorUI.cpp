@@ -1,10 +1,11 @@
 #include "EditorUI.h"
 
-#include "SceneRegistry.h"
+#include "../Scene.h"
+#include "../SceneRegistry.h"
 #include "GLFW/glfw3.h"
-#include "vendor/imgui/imgui.h"
-#include "vendor/imgui/imgui_impl_glfw.h"
-#include "vendor/imgui/imgui_impl_opengl3.h"
+#include "../vendor/imgui/imgui.h"
+#include "../vendor/imgui/imgui_impl_glfw.h"
+#include "../vendor/imgui/imgui_impl_opengl3.h"
 
 void EditorUI::Init(GLFWwindow *window) {
     // Setup Dear ImGui context

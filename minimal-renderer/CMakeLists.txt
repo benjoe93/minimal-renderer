@@ -8,8 +8,9 @@ set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
 
 # Collect source files
 file(GLOB MAIN_SOURCES
-    "src/*.cpp"
     "src/*.c"
+    "src/*.cpp"
+    "src/ui/*.cpp"
 )
 
 set(SCENE_SOURCES
@@ -47,6 +48,7 @@ file(GLOB VENDOR_SOURCES
 
 file(GLOB MAIN_HEADERS
     "src/*.h"
+    "src/ui/*h"
 )
 
 set(SCENE_HEADERS
