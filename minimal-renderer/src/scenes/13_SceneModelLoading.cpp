@@ -78,6 +78,4 @@ void SceneModelLoading::OnRender()
     Renderer::Get().Draw(*m_object);
 }
 
-void SceneModelLoading::OnImGuiRender() { }
-
 REGISTER_SCENE(SceneModelLoading);

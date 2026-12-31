@@ -2,7 +2,6 @@
 #include <glm/gtc/type_ptr.hpp>
 #include <glm/gtc/matrix_transform.hpp>
 
-#include "vendor/imgui/imgui.h"
 
 #include "Renderer.h"
 #include "Camera.h"
@@ -15,6 +14,7 @@
 #include "Material.h"
 #include "ResourceManager.h"
 #include "SceneRegistry.h"
+#include "ui/Inspector.h"
 
 
 constexpr float k_vertices[] = {
@@ -140,38 +140,36 @@ void ScenePhongLight::OnRender()
     m_object_material->SetUniform("view", cam.GetViewMatrix());
     m_object_material->SetUniform("projection", projection);
 
-    m_object_material->SetUniform("u_objectColor", {m_object_color[0], m_object_color[1], m_object_color[2]});
-    m_object_material->SetUniform("u_viewPos", {cam_pos[0], cam_pos[1], cam_pos[2]});
+    m_object_material->SetUniform("u_objectColor", m_object_color);
+    m_object_material->SetUniform("u_viewPos", cam_pos);
 
-    m_object_material->SetUniform("u_lightColor", {m_light_color[0], m_light_color[1], m_light_color[2]});
-    m_object_material->SetUniform("u_lightPos", {m_light_position[0], m_light_position[1], m_light_position[2]});
+    m_object_material->SetUniform("u_lightColor", m_light_color);
+    m_object_material->SetUniform("u_lightPos", m_light_position);
 
     Renderer::Get().Draw(*m_object_vao, *m_object_ebo, m_object_material.get());
 
     // light rendering
     m_light_material->Bind();
     auto light_transform = glm::mat4(1.0f);
-    light_transform = glm::translate(light_transform, {m_light_position[0], m_light_position[1], m_light_position[2]});
+    light_transform = glm::translate(light_transform, m_light_position);
     light_transform = glm::scale(light_transform, glm::vec3(0.1f));
     m_light_material->SetUniform("model", light_transform);
     m_light_material->SetUniform("view", cam.GetViewMatrix());
     m_light_material->SetUniform("projection", projection);
 
-    m_light_material->SetUniform("u_lightColor", {m_light_color[0], m_light_color[1], m_light_color[2]});
+    m_light_material->SetUniform("u_lightColor", m_light_color);
 
     Renderer::Get().Draw(*m_light_vao, *m_light_ebo, m_light_material.get());
 }
 
-void ScenePhongLight::OnImGuiRender()
-{
-    ImGui::Begin(m_name.c_str());
-    ImGui::DragFloat3("Light Position", m_light_position, 0.1f, -10.f, 10.f, "%.1f");
-
-    ImGui::Separator();
-
-    ImGui::ColorEdit3("Light Color", m_light_color);
-    ImGui::ColorEdit3("Object Color", m_object_color);
-    ImGui::End();
+void ScenePhongLight::OnInspect() {
+    Inspector::Group("Light", [&] {
+        Inspector::AddDrag("Position", m_light_position, -10.f, 10.f);
+        Inspector::AddColor("Color", m_light_color);
+    });
+    Inspector::Group("Object", [&] {
+        Inspector::AddColor("Color", m_object_color);
+    });
 }
 
 REGISTER_SCENE(ScenePhongLight);

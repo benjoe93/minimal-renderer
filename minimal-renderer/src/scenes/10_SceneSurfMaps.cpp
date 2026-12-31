@@ -2,7 +2,6 @@
 #include <glm/gtc/type_ptr.hpp>
 #include <glm/gtc/matrix_transform.hpp>
 
-#include "vendor/imgui/imgui.h"
 
 #include "Renderer.h"
 #include "Camera.h"
@@ -15,6 +14,7 @@
 
 #include "ResourceManager.h"
 #include "SceneRegistry.h"
+#include "ui/Inspector.h"
 
 constexpr float k_vertices[] = {
     // Positions            // Normal               // uv
@@ -170,15 +170,11 @@ void SceneSurfMaps::OnRender()
     Renderer::Get().Draw(*m_light_vao, *m_light_ebo, m_light_material.get());
 }
 
-void SceneSurfMaps::OnImGuiRender()
-{
-    ImGui::Begin(m_name.c_str());
-    ImGui::DragFloat3("Light Position", m_light_position, 0.1f, -10.f, 10.f, "%.1f");
-
-    ImGui::Separator();
-
-    ImGui::ColorEdit3("Light Color", m_light_color);
-    ImGui::End();
+void SceneSurfMaps::OnInspect() {
+    Inspector::Group("Light", [&] {
+        Inspector::AddDrag("Position", m_light_position, -10.0f, 10.0f, 0.1f);
+        Inspector::AddColor("Color", m_light_color);
+    });
 }
 
 REGISTER_SCENE(SceneSurfMaps);

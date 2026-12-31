@@ -2,7 +2,6 @@
 #include <glm/gtc/type_ptr.hpp>
 #include <glm/gtc/matrix_transform.hpp>
 
-#include "vendor/imgui/imgui.h"
 
 #include "Renderer.h"
 #include "Camera.h"
@@ -16,6 +15,7 @@
 
 #include "ResourceManager.h"
 #include "SceneRegistry.h"
+#include "ui/Inspector.h"
 
 
 static float vertices[] = {
@@ -105,19 +105,11 @@ void SceneCube::OnRender()
     Renderer::Get().Draw(*m_vao, *m_ebo , m_material.get());
 }
 
-void SceneCube::OnImGuiRender()
-{
-    ImGui::Begin(m_name.c_str());
-
-    ImGui::Text("Translate");
-    ImGui::SameLine();
-    ImGui::DragFloat3("##offset", m_location, 0.01f);
-
-    ImGui::Text("Rotation ");
-    ImGui::SameLine();
-    ImGui::DragFloat3("##rotation", m_rotation, 0.1f);
-    
-    ImGui::End();
+void SceneCube::OnInspect() {
+    Inspector::Group("Transform", [&] {
+        Inspector::AddDrag("Location", m_location, 0.0f, 0.0f); // min == max: unbounded
+        Inspector::AddDrag("Rotation", m_rotation, 0.0f, 0.0f, 0.1f);
+    });
 }
 
 REGISTER_SCENE(SceneCube);

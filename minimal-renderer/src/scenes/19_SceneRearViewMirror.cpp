@@ -2,7 +2,6 @@
 #include <glm/gtc/type_ptr.hpp>
 #include <glm/gtc/matrix_transform.hpp>
 
-#include "vendor/imgui/imgui.h"
 
 #include "Renderer.h"
 #include "Camera.h"
@@ -132,8 +131,6 @@ void SceneRearViewMirror::OnRender()
     Renderer::Get().SetDepthTest(false);
     Renderer::Get().Draw(*m_quad);
 }
-
-void SceneRearViewMirror::OnImGuiRender() { }
 
 void SceneRearViewMirror::ConstructScene()
 {

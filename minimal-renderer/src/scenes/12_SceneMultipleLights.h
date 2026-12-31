@@ -1,5 +1,6 @@
 #pragma once
 #include <memory>
+#include <glm/glm.hpp>
 #include "LightDirectional.h"
 #include "LightPoint.h"
 #include "LightSpot.h"
@@ -13,8 +14,8 @@ class IndexBuffer;
 
 struct LightData
 {
-    float position[3];
-    float color[3];
+    glm::vec3 position;
+    glm::vec3 color;
 };
 
 class SceneMultipleLights : public Scene
@@ -29,11 +30,11 @@ private:
     std::vector<std::unique_ptr<PointLight>>    m_point_lights;
     std::unique_ptr<SpotLight>                  m_spot_light;
 
-    float m_background_color[3] = { 0.18f,  0.23f, 0.24f };
+    glm::vec3 m_background_color{ 0.18f,  0.23f, 0.24f };
     float m_object_color[3] = { 1.0f,  0.5f, 0.31f };
 
     float m_light_color[3] = { 1.0f,  1.0f, 1.0f };
-    float m_dir_light_direction[3] = { 0.0f, -1.0f, 0.0f };
+    glm::vec3 m_dir_light_direction{ 0.0f, -1.0f, 0.0f };
     std::vector<LightData> m_ptl_data;
 
 public:
@@ -43,5 +44,5 @@ public:
 
     void OnUpdate(double delta_time) override;
     void OnRender() override;
-    void OnImGuiRender() override;
+    void OnInspect() override;
 };

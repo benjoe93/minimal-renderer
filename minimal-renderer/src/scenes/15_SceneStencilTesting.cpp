@@ -139,6 +139,4 @@ void SceneStencilTesting::OnRender()
     Renderer::Get().SetDepthTest(true);
 }
 
-void SceneStencilTesting::OnImGuiRender() { }
-
 REGISTER_SCENE(SceneStencilTesting);

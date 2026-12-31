@@ -2,7 +2,6 @@
 #include <glm/glm.hpp>
 #include <glm/gtc/type_ptr.hpp>
 #include <glm/gtc/matrix_transform.hpp>
-#include "vendor/imgui/imgui.h"
 
 #include "Renderer.h"
 #include "Camera.h"
@@ -17,6 +16,7 @@
 #include <ranges>
 
 #include "SceneRegistry.h"
+#include "ui/Inspector.h"
 
 constexpr const char* k_obj_vert_path = "resources/shaders/03_AdvancedOpenGL/02_StencilTesting/object.vert";
 constexpr const char* k_obj_frag_path = "resources/shaders/03_AdvancedOpenGL/02_StencilTesting/object.frag";
@@ -143,13 +143,8 @@ void SceneCubemap::OnRender()
     Renderer::Get().SetDepthFunction(TestingFunc::LESS);
 }
 
-void SceneCubemap::OnImGuiRender()
-{
-    ImGui::Begin(m_name.c_str());
-
-    ImGui::Combo("View Mode", &m_active_mode, m_view_modes, 3);
-
-    ImGui::End();
+void SceneCubemap::OnInspect() {
+    Inspector::AddCombo("View Mode", m_active_mode, m_view_modes, 3);
 }
 
 void SceneCubemap::ConstructScene()

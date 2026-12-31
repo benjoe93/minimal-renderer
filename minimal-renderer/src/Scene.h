@@ -5,7 +5,7 @@
 class Renderer;
 
 /**
- * Base class for a demo scene. Override OnUpdate, OnRender and OnImGuiRender.
+ * Base class for a demo scene. Override OnUpdate, OnRender and OnInspect.
  */
 class Scene
 {
@@ -20,7 +20,7 @@ public:
 
     virtual void OnUpdate(double delta_time) {}
     virtual void OnRender() {}
-    virtual void OnImGuiRender() {}
+    virtual void OnInspect() {}
 
     std::string GetSceneName() const { return m_name; }
 };

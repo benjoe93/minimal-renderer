@@ -1,5 +1,6 @@
 #pragma once
 #include <memory>
+#include <glm/glm.hpp>
 #include "../Scene.h"
 
 class Renderer;
@@ -21,10 +22,9 @@ private:
     std::unique_ptr<IndexBuffer> m_light_ebo;
     std::shared_ptr<Material> m_light_material;
 
-    float m_light_color[3] = { 1.0f, 1.0f, 1.0f };
-    float m_object_color[3] = { 1.0f, 0.5f, 0.31f };
-
-    float m_light_position[3] = { 1.2f, 1.0f, 2.0f };
+    glm::vec3 m_light_position{ 1.2f, 1.0f, 2.0f };
+    glm::vec3 m_light_color{ 1.0f, 1.0f, 1.0f };
+    glm::vec3 m_object_color{ 1.0f, 0.5f, 0.31f };
 
 public:
     ScenePhongLight();
@@ -32,5 +32,5 @@ public:
     static std::string StaticName() { return "08_PhongLight"; }
 
     void OnRender() override;
-    void OnImGuiRender() override;
+    void OnInspect() override;
 };

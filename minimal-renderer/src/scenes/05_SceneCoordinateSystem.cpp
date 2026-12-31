@@ -2,7 +2,6 @@
 #include <glm/gtc/type_ptr.hpp>
 #include <glm/gtc/matrix_transform.hpp>
 
-#include "vendor/imgui/imgui.h"
 
 #include "Renderer.h"
 #include "IndexBuffer.h"
@@ -18,6 +17,7 @@
 #include "Camera.h"
 #include "ResourceManager.h"
 #include "SceneRegistry.h"
+#include "ui/Inspector.h"
 
 
 static float vertices[] = {
@@ -91,12 +91,11 @@ void SceneCoordinateSystem::OnRender()
     Renderer::Get().Draw(*m_vao, *m_ebo, m_material.get());
 }
 
-void SceneCoordinateSystem::OnImGuiRender()
-{
-    ImGui::Begin(m_name.c_str());
-    ImGui::DragFloat3("Location", m_location, 0.01f, -1.0f, 1.0f, "%.2f");
-    ImGui::DragFloat3("Rotation", m_rotation, 0.1f, -720.0f, 720.0f, "%.1f");
-    ImGui::End();
+void SceneCoordinateSystem::OnInspect() {
+    Inspector::Group("Transform", [&] {
+        Inspector::AddDrag("Location", m_location, -1.0f, 1.0f);
+        Inspector::AddDrag("Rotation", m_rotation, -720.0f, 720.0f, 0.1f);
+    });
 }
 
 REGISTER_SCENE(SceneCoordinateSystem);

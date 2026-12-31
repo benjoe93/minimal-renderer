@@ -145,7 +145,7 @@ int main() {
             current_scene->OnRender();
 
             viewport->Unbind(); // back to screen
-            current_scene->OnImGuiRender();
+            editor_ui.DrawDetails(*current_scene);
         }
 
         viewport->RenderImGuiWindow();

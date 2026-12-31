@@ -2,7 +2,6 @@
 #include <glm/glm.hpp>
 #include <glm/gtc/type_ptr.hpp>
 
-#include "vendor/imgui/imgui.h"
 
 #include "Camera.h"
 #include "Texture.h"

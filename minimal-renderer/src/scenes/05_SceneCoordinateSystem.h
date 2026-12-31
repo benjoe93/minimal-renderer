@@ -1,5 +1,6 @@
 #pragma once
 #include <memory>
+#include <glm/glm.hpp>
 #include "../Scene.h"
 
 class Renderer;
@@ -17,8 +18,8 @@ private:
     std::unique_ptr<VertexBuffer> m_vbo;
     std::unique_ptr<IndexBuffer>  m_ebo;
 
-    float m_location[3] = {0.0f, 0.0f, 0.0f};
-    float m_rotation[3] = {0.0f, 0.0f, 0.0f};
+    glm::vec3 m_location{ 0.0f, 0.0f, 0.0f };
+    glm::vec3 m_rotation{ 0.0f, 0.0f, 0.0f };
 
 public:
     SceneCoordinateSystem();
@@ -27,5 +28,5 @@ public:
 
     void OnUpdate(double delta_time) override;
     void OnRender() override;
-    void OnImGuiRender() override;
+    void OnInspect() override;
 };

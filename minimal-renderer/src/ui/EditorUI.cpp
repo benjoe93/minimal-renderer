@@ -92,3 +92,9 @@ void EditorUI::EndFrame() {
         glfwMakeContextCurrent(backup_current_context);
     }
 }
+
+void EditorUI::DrawDetails(Scene& scene) {
+    ImGui::Begin("Details");
+    scene.OnInspect();
+    ImGui::End();
+}

@@ -121,6 +121,4 @@ void SceneTextures::OnRender()
     glDrawElements(GL_TRIANGLES, 6, GL_UNSIGNED_INT, nullptr);
 }
 
-void SceneTextures::OnImGuiRender() { }
-
 REGISTER_SCENE(SceneTextures);

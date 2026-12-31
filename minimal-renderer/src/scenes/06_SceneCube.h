@@ -1,5 +1,6 @@
 #pragma once
 #include <memory>
+#include <glm/glm.hpp>
 #include "../Scene.h"
 
 class Renderer;
@@ -18,8 +19,8 @@ private:
 
     std::shared_ptr<Material> m_material;
 
-    float m_location[3] = { 0.0f, 0.0f, 0.0f };
-    float m_rotation[3] = { 0.0f, 0.0f, 0.0f };
+    glm::vec3 m_location{ 0.0f, 0.0f, 0.0f };
+    glm::vec3 m_rotation{ 0.0f, 0.0f, 0.0f };
 
 public:
     SceneCube();
@@ -27,5 +28,5 @@ public:
     static std::string StaticName() { return "06_Cube"; }
 
     void OnRender() override;
-    void OnImGuiRender() override;
+    void OnInspect() override;
 };

@@ -1,13 +1,14 @@
 #pragma once
 
 #include "../Scene.h"
+#include "glm/glm.hpp"
 
 class Renderer;
 
 class SceneClearColor : public Scene
 {
 private:
-    float m_clear_color[4] = { 0.2f, 0.3f, 0.8f, 1.0f };
+    glm::vec4 m_clear_color{ 0.2f, 0.3f, 0.8f, 1.0f };
 
 public:
     SceneClearColor();
@@ -15,5 +16,5 @@ public:
     static std::string StaticName() { return "00_ClearColor"; }
     
     void OnRender() override;
-    void OnImGuiRender() override;
+    void OnInspect() override;
 };

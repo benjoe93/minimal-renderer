@@ -1,6 +1,5 @@
 #include <iostream>
 #include <glad/glad.h>
-#include <vendor/imgui/imgui.h>
 
 #include "02_SceneHelloTriangleIndexed.h"
 
@@ -110,7 +109,5 @@ void SceneHelloTriangleIdx::OnRender()
     glBindVertexArray(m_vao);
     glDrawElements(GL_TRIANGLES, 6, GL_UNSIGNED_INT, 0);
 }
-
-void SceneHelloTriangleIdx::OnImGuiRender() { }
 
 REGISTER_SCENE(SceneHelloTriangleIdx);

@@ -3,6 +3,7 @@
 
 
 struct GLFWwindow;
+class Scene;
 
 /**
  * ImGui wrapper: setup and shutdown, frame begin/end, dockspace and menu bar.
@@ -24,6 +25,8 @@ public:
     void Render();
     // End ImGUI Frame
     void EndFrame();
+
+    void DrawDetails(Scene& scene);
 
     //Returns requested scene name
     const std::string& GetRequestedScene() const { return m_requested_scene; }

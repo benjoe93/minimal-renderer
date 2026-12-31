@@ -2,7 +2,6 @@
 #include <glm/gtc/type_ptr.hpp>
 #include <glm/gtc/matrix_transform.hpp>
 
-#include "vendor/imgui/imgui.h"
 
 #include "LightDirectional.h"
 #include "LightPoint.h"
@@ -18,6 +17,7 @@
 
 #include "ResourceManager.h"
 #include "SceneRegistry.h"
+#include "ui/Inspector.h"
 
 constexpr float k_vertices[] = {
     // Positions            // Normal               // uv
@@ -255,26 +255,20 @@ void SceneMultipleLights::OnRender()
     }
 }
 
-void SceneMultipleLights::OnImGuiRender()
-{
-    ImGui::Begin(m_name.c_str());
-    ImGui::ColorEdit3("Background", m_background_color);
-    ImGui::Separator();
-    ImGui::Text("Sun");
-    ImGui::SliderFloat3("Dir", m_dir_light_direction, -1.0f, 1.0f, "%.2f");
-    ImGui::Separator();
-
-    for (int i = 0; i < m_ptl_data.size(); i++)
-    {
-        std::string name = "Point Light " + std::to_string(i);
-        std::string pos_id = "##Position" + std::to_string(i);
-        std::string col_id = "##Color" + std::to_string(i);
-        ImGui::Text(name.c_str());
-        ImGui::SliderFloat3(pos_id.c_str(), m_ptl_data[i].position, -12.0f, 12.0f, "%.2f");
-        ImGui::ColorEdit3(col_id.c_str(), m_ptl_data[i].color);
-        ImGui::Separator();
-    }
-    ImGui::End();
+void SceneMultipleLights::OnInspect() {
+    Inspector::AddColor("Background", m_background_color);
+    Inspector::Group("Sun", [&] {
+        Inspector::AddDrag("Direction", m_dir_light_direction, -1.0f, 1.0f);
+    });
+    Inspector::Group("Point Lights", [&] {
+        for (size_t i = 0; i < m_ptl_data.size(); i++) {
+            const std::string label = "Light " + std::to_string(i);
+            Inspector::Group(label.c_str(), [&] {
+                Inspector::AddDrag("Position", m_ptl_data[i].position, -12.0f, 12.0f, 0.1f);
+                Inspector::AddColor("Color", m_ptl_data[i].color);
+            });
+        }
+    });
 }
 
 REGISTER_SCENE(SceneMultipleLights);

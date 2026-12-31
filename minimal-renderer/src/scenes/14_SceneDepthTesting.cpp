@@ -77,6 +77,4 @@ void SceneDepthTesting::OnRender() {
     }
 }
 
-void SceneDepthTesting::OnImGuiRender() {}
-
 REGISTER_SCENE(SceneDepthTesting);

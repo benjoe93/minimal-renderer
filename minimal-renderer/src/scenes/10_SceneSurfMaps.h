@@ -1,5 +1,6 @@
 #pragma once
 #include <memory>
+#include <glm/glm.hpp>
 #include "../Scene.h"
 #include "Material.h"
 
@@ -21,8 +22,8 @@ private:
     std::unique_ptr<IndexBuffer>    m_light_ebo;
     std::shared_ptr<Material> m_light_material;
 
-    float m_light_color[3]    = { 1.0f, 1.0f, 1.0f };
-    float m_light_position[3] = { 1.2f, 1.0f, 2.0f };
+    glm::vec3 m_light_color{ 1.0f, 1.0f, 1.0f };
+    glm::vec3 m_light_position{ 1.2f, 1.0f, 2.0f };
 
 public:
     SceneSurfMaps();
@@ -31,5 +32,5 @@ public:
 
     void OnUpdate(double delta_time) override;
     void OnRender() override;
-    void OnImGuiRender() override;
+    void OnInspect() override;
 };

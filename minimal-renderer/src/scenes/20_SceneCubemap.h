@@ -36,7 +36,7 @@ public:
 
     void OnUpdate(double delta_time) override;
     void OnRender() override;
-    void OnImGuiRender() override;
+    void OnInspect() override;
     void ConstructScene();
     void SetNormalScene();
     void SetReflectionScene();

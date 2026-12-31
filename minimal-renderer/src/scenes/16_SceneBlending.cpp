@@ -136,6 +136,4 @@ void SceneBlending::OnRender()
     }
 }
 
-void SceneBlending::OnImGuiRender() { }
-
 REGISTER_SCENE(SceneBlending);

@@ -2,7 +2,6 @@
 #include <glm/gtc/type_ptr.hpp>
 #include <glm/gtc/matrix_transform.hpp>
 
-#include "vendor/imgui/imgui.h"
 
 #include "Renderer.h"
 #include "IndexBuffer.h"
@@ -15,6 +14,7 @@
 
 #include "ResourceManager.h"
 #include "SceneRegistry.h"
+#include "ui/Inspector.h"
 
 static float vertices[] = {
     // positions          // uvs        // colors           
@@ -76,12 +76,11 @@ void SceneTransform::OnRender()
     Renderer::Get().Draw(*m_vao, *m_ebo, m_material.get());
 }
 
-void SceneTransform::OnImGuiRender()
-{
-    ImGui::Begin(m_name.c_str());
-    ImGui::DragFloat2("Location", m_location, 0.01f, -1.0f, 1.0f, "%.2f");
-    ImGui::DragFloat("Rotation", &m_angle, 0.1f, -720.0f, 720.0f, "%.1f");
-    ImGui::End();
+void SceneTransform::OnInspect() {
+    Inspector::Group("Transform", [&] {
+        Inspector::AddDrag("Location", m_location, -1.0f, 1.0f);
+        Inspector::AddDrag("Rotation", m_angle, -720.0f, 720.0f, 0.1f);
+    });
 }
 
 REGISTER_SCENE(SceneTransform);

@@ -61,6 +61,4 @@ void SceneTemplate::OnRender()
     }
 }
 
-void SceneTemplate::OnImGuiRender() { }
-
 REGISTER_SCENE(SceneTemplate);

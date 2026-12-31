@@ -20,5 +20,4 @@ public:
 
     void OnUpdate(double delta_time) override;
     void OnRender() override;
-    void OnImGuiRender() override;
 };

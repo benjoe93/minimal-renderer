@@ -69,8 +69,6 @@ void SceneGeoShader::OnRender()
     Renderer::Get().Draw(*m_object);
 }
 
-void SceneGeoShader::OnImGuiRender() { }
-
 #pragma region House
 void SceneGeoShader::ConstructHouse()
 {

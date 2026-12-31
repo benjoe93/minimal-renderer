@@ -62,6 +62,4 @@ void SceneFaceCulling::OnRender() {
     }
 }
 
-void SceneFaceCulling::OnImGuiRender() { }
-
 REGISTER_SCENE(SceneFaceCulling);
