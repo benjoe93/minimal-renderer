@@ -1,15 +1,12 @@
 #include <glm/glm.hpp>
 #include <glm/gtc/type_ptr.hpp>
-#include <glm/gtc/matrix_transform.hpp>
 
-#include "Renderer.h"
 #include "Camera.h"
 #include "Material.h"
 #include "Model.h"
-#include "ResourceManager.h"
+#include "Renderer.h"
 
 #include "SceneTemplate.h"
-
 #include "SceneRegistry.h"
 
 constexpr const char* k_obj_vert_path = "resources/shaders/03_AdvancedOpenGL/02_StencilTesting/object.vert";
@@ -51,7 +48,7 @@ void SceneTemplate::OnRender()
     const glm::mat4 projection = cam.GetProjectionMatrix();
 
     for (auto& obj : m_objects) {
-        const glm::mat4 mvp = projection * cam.GetViewMatrix() * obj->GetModelMatrix();
+        const glm::mat4 mvp = projection * cam.GetViewMatrix() * obj->GetTransformMatrix();
 
         for (auto mat : obj->GetAllMaterials()) {
             mat->SetUniform("mvp", mvp);

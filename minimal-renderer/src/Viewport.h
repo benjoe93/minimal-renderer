@@ -12,7 +12,11 @@ class Viewport {
 private:
     std::unique_ptr<Framebuffer> m_framebuffer;
 
-    int m_width, m_height, m_id;
+    int m_id = 0;
+    int m_width = 0;
+    int m_height = 0;
+    int m_new_width = 0;
+    int m_new_height = 0;
     std::string m_viewport_name;
 
 

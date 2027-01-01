@@ -20,7 +20,7 @@ private:
     float m_quadratic = k_default_quadratic;
 
 public:
-    PointLight(const glm::vec3& position, const glm::vec3& ambient, const glm::vec3& diffuse, const glm::vec3& specular);
+    PointLight(const Transform& transform, const glm::vec3& ambient, const glm::vec3& diffuse, const glm::vec3& specular);
 
     float GetConstant() const { return m_constant; };
     float GetLinear() const { return m_linear; };

@@ -104,8 +104,9 @@ ScenePhongLight::ScenePhongLight()
     m_object_vbo->Unbind();
     m_object_ebo->Unbind();
 
-    m_object_material = std::make_shared<Material>("resources/shaders/01_Lighting/00_PhongLighting/object.vert",
-                                                 "resources/shaders/01_Lighting/00_PhongLighting/object.frag");
+    m_object_material = std::make_shared<Material>(
+        "resources/shaders/01_Lighting/00_PhongLighting/object.vert",
+        "resources/shaders/01_Lighting/00_PhongLighting/object.frag");
 
     // light setup
     m_light_vao = std::make_unique<VertexArray>();
@@ -118,8 +119,9 @@ ScenePhongLight::ScenePhongLight()
 
     m_light_vao->SetLayout(*m_light_vbo, 0, 3, GL_FLOAT, GL_FALSE, 6 * sizeof(float), (void*)0);
 
-    m_light_material = std::make_shared<Material>("resources/shaders/01_Lighting/00_PhongLighting/light.vert",
-                                                "resources/shaders/01_Lighting/00_PhongLighting/light.frag");
+    m_light_material = std::make_shared<Material>(
+        "resources/shaders/01_Lighting/00_PhongLighting/light.vert",
+        "resources/shaders/01_Lighting/00_PhongLighting/light.frag");
 
     m_light_vao->Unbind();
     m_light_vbo->Unbind();

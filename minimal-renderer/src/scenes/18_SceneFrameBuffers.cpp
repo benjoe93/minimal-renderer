@@ -96,7 +96,7 @@ void SceneFramebuffer::OnRender()
     projection = cam.GetProjectionMatrix();
 
     for (auto& obj : m_objects) {
-        model_view = cam.GetViewMatrix() * obj->GetModelMatrix();
+        model_view = cam.GetViewMatrix() * obj->GetTransformMatrix();
         mvp = projection * model_view;
 
         for (auto material : obj->GetAllMaterials()) {

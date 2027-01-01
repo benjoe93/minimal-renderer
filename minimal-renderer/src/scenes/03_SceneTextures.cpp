@@ -67,12 +67,6 @@ SceneTextures::SceneTextures()
     }
     stbi_image_free(data);
 
-    glActiveTexture(GL_TEXTURE0);
-    glBindTexture(GL_TEXTURE_2D, m_tex1);
-    glActiveTexture(GL_TEXTURE1);
-    glBindTexture(GL_TEXTURE_2D, m_tex2);
-
-
     // shader setup
     m_shader = std::make_unique<Shader>("resources/shaders/00_GettingStarted/texture_loading.vert", "resources/shaders/00_GettingStarted/texture_loading.frag");
     m_shader->Bind();
@@ -114,6 +108,12 @@ void SceneTextures::OnRender()
 {
     glClearColor(0.2f, 0.3f, 0.3f, 1.0f);
     glClear(GL_COLOR_BUFFER_BIT);
+
+    glActiveTexture(GL_TEXTURE0);
+    glBindTexture(GL_TEXTURE_2D, m_tex1);
+    glActiveTexture(GL_TEXTURE1);
+    glBindTexture(GL_TEXTURE_2D, m_tex2);
+    glActiveTexture(GL_TEXTURE0);
 
     // draw first triangle
     m_shader->Bind();

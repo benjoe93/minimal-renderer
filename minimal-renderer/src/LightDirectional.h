@@ -10,12 +10,12 @@ class Material;
  */
 class DirectionalLight : public Light
 {
-private:
-    glm::vec3 m_direction;
-
 public:
-    DirectionalLight(const glm::vec3& position, const glm::vec3& direction, const glm::vec3& ambient, const glm::vec3& diffuse, const glm::vec3& specular);
+    DirectionalLight(const Transform& transform, const glm::vec3& ambient, const glm::vec3& diffuse, const glm::vec3& specular);
 
-    const glm::vec3& GetDirection() const { return m_direction; }
-    void SetDirection(const glm::vec3& new_direction) { m_direction = new_direction; }
+    void Update(const glm::mat4& projection, const glm::mat4& camera_view) override;
+
+    // Direction is (0, -1, 0) rotated by the transform's rotation
+    glm::vec3 GetDirection();
+    void SetDirection(const glm::vec3& direction);
 };

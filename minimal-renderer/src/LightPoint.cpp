@@ -7,8 +7,8 @@
 #include "Log.h"
 
 constexpr Log::Group k_log_light{"Light"};
-PointLight::PointLight(const glm::vec3& position, const glm::vec3& ambient, const glm::vec3& diffuse, const glm::vec3& specular)
-    : Light(position, ambient, diffuse, specular)
+PointLight::PointLight(const Transform& transform, const glm::vec3& ambient, const glm::vec3& diffuse, const glm::vec3& specular)
+    : Light(transform, ambient, diffuse, specular)
 {
 #ifndef NDEBUG
     Log::Add(Log::Level::DEBUG, k_log_light,
@@ -21,7 +21,7 @@ PointLight::PointLight(const glm::vec3& position, const glm::vec3& ambient, cons
         "  Linear:    {}\n"
         "  Quadratic: {}\n"
         "}}",
-        glm::to_string(m_position),
+        glm::to_string(m_transform.location),
         glm::to_string(m_ambient),
         glm::to_string(m_diffuse),
         glm::to_string(m_specular),

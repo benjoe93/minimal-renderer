@@ -19,7 +19,7 @@ void main()
 {
 	/* Ambient light */
 	float ambientStrenght = 0.2;
-	vec3 ambient = ambientStrenght * u_objectColor;
+	vec3 ambient = ambientStrenght * u_lightColor;
 
 	/* Diffuse light */
 	vec3 norm = normalize(Normal);
@@ -38,5 +38,4 @@ void main()
 	/* Final output */
 	vec3 result = (ambient + diffuse + specular) * u_objectColor;
 	FragColor = vec4(result, 1.0);
-
 }

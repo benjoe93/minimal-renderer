@@ -15,7 +15,6 @@
 
 #include "12_SceneMultipleLights.h"
 
-#include "ResourceManager.h"
 #include "SceneRegistry.h"
 #include "ui/Inspector.h"
 
@@ -118,18 +117,25 @@ SceneMultipleLights::SceneMultipleLights()
     Camera& camera = AppState::Get().GetActiveCamera();
 
     // light setup  //
-    m_directional_light = std::make_unique<DirectionalLight>(glm::vec3(0.0f, 0.0f, 0.0f), glm::vec3(0.0f, -1.0f, 0.0f), glm::vec3(0.2f), glm::vec3(1.0f), glm::vec3(1.0f));
+    m_directional_light = std::make_unique<DirectionalLight>(Transform{}, glm::vec3(0.2f), glm::vec3(1.0f), glm::vec3(1.0f));
 
     for (int ptl_id = 0; ptl_id < 4; ptl_id++)
     {
         glm::vec3 color = k_point_light_col[ptl_id];
         glm::vec3 position = k_point_light_pos[ptl_id];
 
-        m_point_lights.push_back(std::make_unique<PointLight>(position, color * 0.2f , color, color));
+        m_point_lights.push_back(std::make_unique<PointLight>(Transform{position}, color * 0.2f , color, color));
         m_ptl_data.push_back(LightData({ position[0], position[1], position[2] }, { color[0], color[1], color[2] }));
     }
 
-    m_spot_light = std::make_unique<SpotLight>(camera.GetPosition(), camera.GetDirection(), 25.0f, 30.0f, glm::vec3(0.2f), glm::vec3(1.0f), glm::vec3(1.0f));
+    m_spot_light = std::make_unique<SpotLight>(
+        Transform{.location = camera.GetPosition()},
+        25.0f,
+        30.0f,
+        glm::vec3(0.2f),
+        glm::vec3(1.0f),
+        glm::vec3(1.0f)
+    );
 
     // geometry setup
     m_object_vao = std::make_unique<VertexArray>();
@@ -146,8 +152,11 @@ SceneMultipleLights::SceneMultipleLights()
 
     for (int mat_id = 0; mat_id < 10; mat_id++)
     {
-        auto current_mat = std::make_shared<Material>("resources/shaders/01_Lighting/04_MultipleLights/object.vert",
-                                                      "resources/shaders/01_Lighting/04_MultipleLights/object.frag");
+        auto current_mat = std::make_shared<Material>(
+            "resources/shaders/01_Lighting/04_MultipleLights/object.vert",
+            "resources/shaders/01_Lighting/04_MultipleLights/object.frag"
+        );
+
         current_mat->AddTexture2D("resources/textures/container2.png", "material.diffuse", true);
         current_mat->AddTexture2D("resources/textures/container2_specular.png", "material.specular", true);
         m_object_materials.push_back(current_mat);
@@ -167,28 +176,27 @@ void SceneMultipleLights::OnUpdate(double delta_time)
     projection = cam.GetProjectionMatrix();
     
     //directional light //
-    m_directional_light->SetDirection(glm::vec3(m_dir_light_direction[0], m_dir_light_direction[1], m_dir_light_direction[2]));
+    m_directional_light->SetDirection(glm::vec3{m_dir_light_direction});
     m_directional_light->Update(projection, cam.GetViewMatrix());
 
     // point light  //
     for (int ptl_id = 0; ptl_id < m_point_lights.size(); ptl_id++)
     {
-        m_point_lights[ptl_id]->SetPosition(glm::vec3(m_ptl_data[ptl_id].position[0], m_ptl_data[ptl_id].position[1], m_ptl_data[ptl_id].position[2]));
-        m_point_lights[ptl_id]->SetAmbient (glm::vec3(m_ptl_data[ptl_id].color[0] * 0.2f, m_ptl_data[ptl_id].color[1] * 0.2f, m_ptl_data[ptl_id].color[2] * 0.2f));
-        m_point_lights[ptl_id]->SetDiffuse (glm::vec3(m_ptl_data[ptl_id].color[0], m_ptl_data[ptl_id].color[1], m_ptl_data[ptl_id].color[2]));
-        m_point_lights[ptl_id]->SetSpecular(glm::vec3(m_ptl_data[ptl_id].color[0], m_ptl_data[ptl_id].color[1], m_ptl_data[ptl_id].color[2]));
+        m_point_lights[ptl_id]->SetLocation(glm::vec3(m_ptl_data[ptl_id].position[0], m_ptl_data[ptl_id].position[1], m_ptl_data[ptl_id].position[2]));
+        m_point_lights[ptl_id]->SetAmbient (glm::vec3{m_ptl_data[ptl_id].color * 0.2f});
+        m_point_lights[ptl_id]->SetDiffuse (glm::vec3{m_ptl_data[ptl_id].color});
+        m_point_lights[ptl_id]->SetSpecular(glm::vec3{m_ptl_data[ptl_id].color});
 
         m_point_lights[ptl_id]->Update(projection, cam.GetViewMatrix());
     }
 
     //  spotlight   //
-    m_spot_light->SetPosition(cam_pos);
+    m_spot_light->SetLocation(cam_pos);
     m_spot_light->SetDirection(cam.GetDirection());
     m_spot_light->Update(projection, cam.GetViewMatrix());
 
     //  geometry    //
-    for (int obj_id = 0; obj_id < 10; obj_id++)
-    {
+    for (int obj_id = 0; obj_id < 10; obj_id++) {
         model = glm::mat4(1.0f);
         model = glm::translate(model, k_cube_positions[obj_id]);
         float angle = 20.0f * obj_id;
@@ -208,11 +216,10 @@ void SceneMultipleLights::OnUpdate(double delta_time)
         m_object_materials[obj_id]->SetUniform("dir_light.diffuse", m_directional_light->GetDiffuse());
         m_object_materials[obj_id]->SetUniform("dir_light.specular", m_directional_light->GetSpecular());
 
-        for (int ptl_id = 0; ptl_id < m_point_lights.size(); ptl_id++)
-        {
+        for (int ptl_id = 0; ptl_id < m_point_lights.size(); ptl_id++) {
             std::string current_light = "point_lights[" + std::to_string(ptl_id) + "].";
 
-            m_object_materials[obj_id]->SetUniform(current_light + "position",    m_point_lights[ptl_id]->GetPosition());
+            m_object_materials[obj_id]->SetUniform(current_light + "position",    m_point_lights[ptl_id]->GetLocation());
             m_object_materials[obj_id]->SetUniform(current_light + "constant",    m_point_lights[ptl_id]->GetConstant());
             m_object_materials[obj_id]->SetUniform(current_light + "linear",      m_point_lights[ptl_id]->GetLinear());
             m_object_materials[obj_id]->SetUniform(current_light + "quadratic",   m_point_lights[ptl_id]->GetQuadratic());
@@ -221,7 +228,7 @@ void SceneMultipleLights::OnUpdate(double delta_time)
             m_object_materials[obj_id]->SetUniform(current_light + "specular",    m_point_lights[ptl_id]->GetSpecular());
         }
 
-        m_object_materials[obj_id]->SetUniform("spot_light.position",         m_spot_light->GetPosition());
+        m_object_materials[obj_id]->SetUniform("spot_light.position",         m_spot_light->GetLocation());
         m_object_materials[obj_id]->SetUniform("spot_light.direction",        m_spot_light->GetDirection());
         m_object_materials[obj_id]->SetUniform("spot_light.ambient",          m_spot_light->GetAmbient());
         m_object_materials[obj_id]->SetUniform("spot_light.diffuse",          m_spot_light->GetDiffuse());
@@ -238,21 +245,19 @@ void SceneMultipleLights::OnRender()
 {
     Renderer::Get().SetBackgroundColor(glm::vec4(m_background_color[0], m_background_color[1], m_background_color[2], 1.0));
 
-    // light rendering//
-    Renderer::Get().Draw(m_directional_light->GetVertArray(), m_directional_light->GetIndexBuffer(), m_directional_light->GetMaterial());
-
-    for (const auto & point_light : m_point_lights)
-    {
-        Renderer::Get().Draw(point_light->GetVertArray(), point_light->GetIndexBuffer(), point_light->GetMaterial());
-    }
-
-    Renderer::Get().Draw(m_spot_light->GetVertArray(), m_spot_light->GetIndexBuffer(), m_spot_light->GetMaterial());
-
     // geometry rendering
-    for (int obj_id = 0; obj_id < 10; obj_id++)
-    {
+    for (int obj_id = 0; obj_id < 10; obj_id++) {
         Renderer::Get().Draw(*m_object_vao, *m_object_ebo, m_object_materials[obj_id].get());
     }
+
+    // light rendering//
+    Renderer::Get().Draw(m_directional_light->GetEditorModel());
+
+    for (const auto & point_light : m_point_lights) {
+        Renderer::Get().Draw(point_light->GetEditorModel());
+    }
+
+    Renderer::Get().Draw(m_spot_light->GetEditorModel());
 }
 
 void SceneMultipleLights::OnInspect() {

@@ -113,7 +113,7 @@ void SceneBlending::OnRender()
     projection = cam.GetProjectionMatrix();
 
     for (auto& obj : m_objects) {
-        model_view = cam.GetViewMatrix() * obj->GetModelMatrix();
+        model_view = cam.GetViewMatrix() * obj->GetTransformMatrix();
         mvp = projection * model_view;
 
         for (auto mat : obj->GetAllMaterials()) {
@@ -125,7 +125,7 @@ void SceneBlending::OnRender()
 
     // render object in reverse distance order
     for (auto obj : sorted | std::views::values | std::views::reverse) {
-        model_view = cam.GetViewMatrix() * obj->GetModelMatrix();
+        model_view = cam.GetViewMatrix() * obj->GetTransformMatrix();
         mvp = projection * model_view;
 
         for (auto mat : obj->GetAllMaterials()) {

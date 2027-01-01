@@ -1,21 +1,17 @@
 #include <glm/glm.hpp>
-#include <glm/gtc/type_ptr.hpp>
 #include <glm/gtc/matrix_transform.hpp>
+#include <glm/gtc/type_ptr.hpp>
 
 
-#include "Renderer.h"
 #include "IndexBuffer.h"
+#include "Material.h"
+#include "Renderer.h"
 #include "VertexArray.h"
 #include "VertexBuffer.h"
-#include "Texture.h"
-#include "Material.h"
-#include "Mesh.h"
-#include "Model.h"
 
 #include "05_SceneCoordinateSystem.h"
 
 #include "Camera.h"
-#include "ResourceManager.h"
 #include "SceneRegistry.h"
 #include "ui/Inspector.h"
 
@@ -36,10 +32,11 @@ SceneCoordinateSystem::SceneCoordinateSystem()
     : Scene(StaticName())
 {
     // material setup
-    m_material = std::make_shared<Material>("resources/shaders/00_GettingStarted/default.vert",
-                                          "resources/shaders/00_GettingStarted/default.frag");
-    m_material->AddTexture2D("resources/textures/container.jpg", "texture1", true);
-    m_material->AddTexture2D("resources/textures/awesomeface.png", "texture2", true);
+    m_material = std::make_shared<Material>(
+        "resources/shaders/00_GettingStarted/default.vert",
+        "resources/shaders/00_GettingStarted/default.frag");
+    m_material->AddTexture2D("resources/textures/container.jpg", "texture_1", true);
+    m_material->AddTexture2D("resources/textures/awesomeface.png", "texture_2", true);
 
     // geometry setup
     // vertex array object

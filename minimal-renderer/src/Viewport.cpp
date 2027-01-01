@@ -11,8 +11,7 @@
 constexpr Log::Group k_log_viewport{"Viewport"};
 
 Viewport::Viewport(int id)
-    : m_id(id)
-{
+    : m_id(id) {
     auto& renderer = Renderer::Get();
     m_width = AppState::Get().GetScreenWidth();
     m_height = AppState::Get().GetScreenHeight();
@@ -33,6 +32,11 @@ Viewport::Viewport(int id)
 Viewport::~Viewport() = default;
 
 void Viewport::Bind() {
+    // Check if we need to resize
+    if (m_new_width != m_width || m_new_height != m_height) {
+        Resize(m_new_width, m_new_height);
+    }
+
     m_framebuffer->Bind();
     glViewport(0, 0, m_width, m_height);
 }
@@ -63,22 +67,17 @@ void Viewport::RenderImGuiWindow() {
     // Get the available space in the ImGui window
     ImVec2 viewport_size = ImGui::GetContentRegionAvail();
 
-    int new_width  = static_cast<int>(viewport_size.x);
-    int new_height = static_cast<int>(viewport_size.y);
+    m_new_width = static_cast<int>(viewport_size.x);
+    m_new_height = static_cast<int>(viewport_size.y);
 
-    // Check if we need to resize
-    if (new_width > 0 && new_height > 0 && (new_width != m_width || new_height != m_height))
-    {
-        Resize(new_width, new_height);
-    }
 
     // Display the texture
     const auto render_target = m_framebuffer->GetRenderTarget(AttachmentTarget::COLOR0)->GetId();
     ImGui::Image(
-        (ImTextureID)(intptr_t)render_target,
+        (ImTextureID) (intptr_t) render_target,
         ImVec2(static_cast<float>(m_width), static_cast<float>(m_height)),
-        ImVec2(0, 1),   // UV top-left
-        ImVec2(1, 0)    // UV bottom-right
+        ImVec2(0, 1), // UV top-left
+        ImVec2(1, 0) // UV bottom-right
     );
 
     ImGui::End();

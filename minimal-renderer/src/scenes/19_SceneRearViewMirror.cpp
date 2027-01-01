@@ -98,7 +98,7 @@ void SceneRearViewMirror::OnRender()
     cam.AddYaw(180.0f);
     for (auto& obj : m_objects)
     {
-        model_view = cam.GetViewMatrix() * obj->GetModelMatrix();
+        model_view = cam.GetViewMatrix() * obj->GetTransformMatrix();
         mvp = projection * model_view;
 
         for (auto& mesh : obj->GetMeshes()) {
@@ -117,7 +117,7 @@ void SceneRearViewMirror::OnRender()
     cam.AddYaw(-180.0f);
     for (auto& obj : m_objects)
     {
-        model_view = cam.GetViewMatrix() * obj->GetModelMatrix();
+        model_view = cam.GetViewMatrix() * obj->GetTransformMatrix();
         mvp = projection * model_view;
 
         for (auto& mesh : obj->GetMeshes()) {

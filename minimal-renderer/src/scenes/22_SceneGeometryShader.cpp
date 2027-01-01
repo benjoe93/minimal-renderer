@@ -1,17 +1,17 @@
 #include <glm/glm.hpp>
 #include <glm/gtc/type_ptr.hpp>
 
-#include "Renderer.h"
 #include "Mesh.h"
 #include "Model.h"
+#include "Renderer.h"
 #include "ResourceManager.h"
 #include "Shader.h"
-
-#include "22_SceneGeometryShader.h"
 
 #include "Camera.h"
 #include "Material.h"
 #include "SceneRegistry.h"
+
+#include "22_SceneGeometryShader.h"
 
 constexpr const char* k_vertex_shader = "resources/shaders/03_AdvancedOpenGL/07_GeometryShader/basic_geometry.vert";
 constexpr const char* k_geometry_shader = "resources/shaders/03_AdvancedOpenGL/07_GeometryShader/house.geom";
@@ -45,7 +45,6 @@ void SceneGeoShader::OnUpdate(double delta_time)
     // UpdateHouse();
 }
 
-
 void SceneGeoShader::OnRender()
 {
     Renderer::Get().SetBackgroundColor(glm::vec4(0.18f, 0.23f, 0.24f, 1.0f));
@@ -57,7 +56,7 @@ void SceneGeoShader::OnRender()
     projection = cam.GetProjectionMatrix();
 
     for (auto& material: m_object->GetAllMaterials()) {
-        model = m_object->GetModelMatrix();
+        model = m_object->GetTransformMatrix();
         model_view = cam.GetViewMatrix() * model;
         mvp = projection * model_view;
         material->SetUniform("model", model);

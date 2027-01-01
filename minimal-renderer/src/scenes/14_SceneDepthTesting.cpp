@@ -65,7 +65,7 @@ void SceneDepthTesting::OnRender() {
     // objects are using the same material
     for (auto& obj : m_objects) {
         for (auto& material : obj->GetAllMaterials()) {
-            model = obj->GetModelMatrix();
+            model = obj->GetTransformMatrix();
             model_view = cam.GetViewMatrix() * model;
             mvp = projection * model_view;
 

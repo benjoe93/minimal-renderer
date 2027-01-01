@@ -59,7 +59,7 @@ void SceneAdvancedGLSL::OnUpdate(double delta_time)
     for (auto& obj : m_objects)
     {
         for (Material* mat : obj->GetAllMaterials()) {
-            mat->SetUniform("model", obj->GetModelMatrix());
+            mat->SetUniform("model", obj->GetTransformMatrix());
         }
     }
 }

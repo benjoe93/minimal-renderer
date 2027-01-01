@@ -1,18 +1,16 @@
 #include <glm/glm.hpp>
-#include <glm/gtc/type_ptr.hpp>
 #include <glm/gtc/matrix_transform.hpp>
+#include <glm/gtc/type_ptr.hpp>
 
-
-#include "Renderer.h"
 #include "Camera.h"
 #include "IndexBuffer.h"
+#include "Renderer.h"
 #include "VertexArray.h"
 #include "VertexBuffer.h"
 
 #include "09_SceneMaterials.h"
 
 #include "Material.h"
-#include "ResourceManager.h"
 #include "SceneRegistry.h"
 #include "ui/Inspector.h"
 
@@ -153,7 +151,8 @@ void SceneMaterials::OnRender()
 
     // light rendering
     auto light_transform = glm::mat4(1.0f);
-    light_transform = glm::translate(light_transform, glm::vec3(m_light_position[0], m_light_position[1], m_light_position[2]));
+    light_transform = glm::translate(light_transform, m_light_position);
+    light_transform = glm::scale(light_transform, glm::vec3{0.1});
     m_light_material->SetUniform("model", light_transform);
     m_light_material->SetUniform("view", cam.GetViewMatrix());
     m_light_material->SetUniform("projection", projection);

@@ -90,7 +90,7 @@ void SceneStencilTesting::OnRender()
     Renderer::Get().SetStencilOperation(StencilOp::KEEP, StencilOp::KEEP, StencilOp::REPLACE);
     Renderer::Get().SetStencilMask(0x00);
 
-    model = m_objects[0]->GetModelMatrix();
+    model = m_objects[0]->GetTransformMatrix();
     model_view = cam.GetViewMatrix() * model;
     mvp = projection * model_view;
 
@@ -104,7 +104,7 @@ void SceneStencilTesting::OnRender()
     Renderer::Get().SetStencilFunction(TestingFunc::ALWAYS, 1, 0xFF);
     Renderer::Get().SetStencilMask(0xFF);
     for (auto& obj : m_objects | std::views::drop(1)) {
-        model = obj->GetModelMatrix();
+        model = obj->GetTransformMatrix();
         model_view = cam.GetViewMatrix() * model;
         mvp = projection * model_view;
 
@@ -122,7 +122,7 @@ void SceneStencilTesting::OnRender()
     Renderer::Get().SetDepthTest(false);
 
     for (auto& obj : m_outline_objects) {
-        model = obj->GetModelMatrix();
+        model = obj->GetTransformMatrix();
         model_view = cam.GetViewMatrix() * model;
         mvp = projection * model_view;
 

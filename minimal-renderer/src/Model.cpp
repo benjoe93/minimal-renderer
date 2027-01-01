@@ -7,6 +7,7 @@
 #include "Material.h"
 #include "ModelData.h"
 #include "ResourceManager.h"
+#include "ui/Inspector.h"
 
 constexpr const char* k_default_vert_path = "resources/shaders/02_LoadingMesh/object.vert";
 constexpr const char* k_default_frag_path = "resources/shaders/02_LoadingMesh/object.frag";
@@ -14,7 +15,7 @@ constexpr const char* k_default_frag_path = "resources/shaders/02_LoadingMesh/ob
 constexpr Log::Group k_log_model{"Model"};
 
 Model::Model(const std::string& path, const Transform& transform)
-    : m_transform(transform) {
+    : Entity(transform) {
     // load data from file
     const auto* model_data = ResourceManager::Get().GetModelData(path);
 
@@ -40,46 +41,11 @@ Model::Model(const std::string& path, const Transform& transform)
 }
 
 Model::Model(std::vector<std::unique_ptr<Mesh> > meshes, const Transform& transform)
-    : m_transform(transform),
+    : Entity(transform),
       m_owned_meshes(std::move(meshes)) {
     for (const auto& mesh : m_owned_meshes) {
         m_meshes.push_back(mesh.get());
     }
-}
-
-void Model::SetTransform(const Transform& new_transform) {
-    m_transform = new_transform;
-    m_matrix_dirty = true;
-}
-
-void Model::SetLocation(const glm::vec3& new_location) {
-    m_transform.location = new_location;
-    m_matrix_dirty = true;
-}
-
-void Model::SetRotation(const glm::vec3& new_rotation) {
-    m_transform.rotation = new_rotation;
-    m_matrix_dirty = true;
-}
-
-void Model::SetScale(const glm::vec3& new_scale) {
-    m_transform.scale = new_scale;
-    m_matrix_dirty = true;
-}
-
-void Model::SetLocationOffset(const glm::vec3& new_location) {
-    m_transform.location += new_location;
-    m_matrix_dirty = true;
-}
-
-void Model::SetRotationOffset(const glm::vec3& new_rotation) {
-    m_transform.rotation += new_rotation;
-    m_matrix_dirty = true;
-}
-
-glm::mat4 Model::GetModelMatrix() {
-    UpdateModelMatrix();
-    return m_model_matrix;
 }
 
 void Model::SetMaterialSlot(const uint32_t slot_id, std::shared_ptr<Material> material) {
@@ -111,23 +77,4 @@ std::vector<Material*> Model::GetAllMaterials() const {
     }
 
     return materials;
-}
-
-
-void Model::UpdateModelMatrix() {
-    if (!m_matrix_dirty) return;
-
-    m_model_matrix = glm::mat4(1.0f);
-    m_model_matrix = glm::translate(m_model_matrix, m_transform.location);
-
-    constexpr glm::vec3 k_x_axis(1.0f, 0.0f, 0.0f);
-    constexpr glm::vec3 k_y_axis(0.0f, 1.0f, 0.0f);
-    constexpr glm::vec3 k_z_axis(0.0f, 0.0f, 1.0f);
-
-    m_model_matrix = glm::rotate(m_model_matrix, glm::radians(m_transform.rotation.x), k_x_axis);
-    m_model_matrix = glm::rotate(m_model_matrix, glm::radians(m_transform.rotation.y), k_y_axis);
-    m_model_matrix = glm::rotate(m_model_matrix, glm::radians(m_transform.rotation.z), k_z_axis);
-
-    m_model_matrix = glm::scale(m_model_matrix, m_transform.scale);
-    m_matrix_dirty = false;
 }

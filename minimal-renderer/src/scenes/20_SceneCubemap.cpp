@@ -1,15 +1,15 @@
 #include <unordered_map>
 #include <glm/glm.hpp>
-#include <glm/gtc/type_ptr.hpp>
 #include <glm/gtc/matrix_transform.hpp>
+#include <glm/gtc/type_ptr.hpp>
 
-#include "Renderer.h"
 #include "Camera.h"
 #include "Material.h"
 #include "Mesh.h"
 #include "Model.h"
-#include "TextureCubemap.h"
+#include "Renderer.h"
 #include "ResourceManager.h"
+#include "TextureCubemap.h"
 
 #include "20_SceneCubemap.h"
 
@@ -121,12 +121,12 @@ void SceneCubemap::OnRender()
     projection = cam.GetProjectionMatrix();
 
     for (auto& obj : m_objects) {
-        model_view = cam.GetViewMatrix() * obj->GetModelMatrix();
+        model_view = cam.GetViewMatrix() * obj->GetTransformMatrix();
         mvp = projection * model_view;
 
         for (Material* mat : obj->GetAllMaterials()) {
             mat->SetUniform("mvp", mvp);
-            mat->SetUniform("model", obj->GetModelMatrix());
+            mat->SetUniform("model", obj->GetTransformMatrix());
             mat->SetUniform("camera_position", cam.GetPosition());
         }
 
@@ -139,7 +139,7 @@ void SceneCubemap::OnRender()
     m_skybox_material->SetUniform("mvp", mvp);
 
     Renderer::Get().SetDepthFunction(TestingFunc::LEQUAL);
-    Renderer::Get().Draw(*m_skybox_vao, static_cast<int>(skybox_verts.size()), m_skybox_material.get());
+    Renderer::Get().Draw(*m_skybox_vao, static_cast<int>(skybox_verts.size() / 3), m_skybox_material.get());
     Renderer::Get().SetDepthFunction(TestingFunc::LESS);
 }
 

@@ -6,21 +6,19 @@
 #include "Material.h"
 #include "LightSpot.h"
 #include "Log.h"
+#include "ui/Inspector.h"
 
 constexpr Log::Group k_log_light{"Light"};
 constexpr float k_light_scale = 0.1f;
 
-SpotLight::SpotLight(const glm::vec3& position, const glm::vec3& direction, float inner_angle, float outer_angle, const glm::vec3& ambient, const glm::vec3& diffuse, const glm::vec3& specular)
-    : Light(position, ambient, diffuse, specular),
-    m_direction(direction),
+SpotLight::SpotLight(const Transform& transform, float inner_angle, float outer_angle, const glm::vec3& ambient, const glm::vec3& diffuse, const glm::vec3& specular)
+    : Light(transform, ambient, diffuse, specular),
     m_inner_angle(inner_angle),
     m_outer_angle(outer_angle)
 {
 #ifndef NDEBUG
     Log::Add(Log::Level::DEBUG, k_log_light,
         "Spotlight {{\n"
-        "  Position:    {}\n"
-        "  Direction:   {}\n"
         "  Ambient:     {}\n"
         "  Diffuse:     {}\n"
         "  Specular:    {}\n"
@@ -30,8 +28,6 @@ SpotLight::SpotLight(const glm::vec3& position, const glm::vec3& direction, floa
         "  Linear:      {}\n"
         "  Quadratic:   {}\n"
         "}}",
-        glm::to_string(m_position),
-        glm::to_string(m_direction),
         glm::to_string(m_ambient),
         glm::to_string(m_diffuse),
         glm::to_string(m_specular),
@@ -45,19 +41,29 @@ SpotLight::SpotLight(const glm::vec3& position, const glm::vec3& direction, floa
 
 void SpotLight::Update(const glm::mat4& projection, const glm::mat4& camera_view)
 {
-    glm::mat4 model = glm::translate(glm::mat4(1.0f), m_position);
-
-    constexpr auto k_up = glm::vec3(0.0f, 1.0f, 0.0f);
-    const glm::vec3 target = m_position + m_direction;
-    const glm::mat4 look_at_matrix = glm::lookAt(m_position, target, k_up);
-
-    // Extract rotation from lookAt
-    const auto rotation_matrix = glm::mat3(look_at_matrix);
-    model = model * glm::mat4(rotation_matrix);
+    glm::mat4 model = GetTransformMatrix();
+    model = glm::rotate(model, glm::radians(90.0f), glm::vec3(1.0f, 0.0f, 0.0f)); // quad normal z->y
     model = glm::scale(model, glm::vec3(k_light_scale));
 
     const glm::mat4 mvp = projection * camera_view * model;
 
-    m_material->SetUniform("mvp", mvp);
-    m_material->SetUniform("u_lightColor", m_diffuse);
+
+    for (const auto& mat: m_editor_model->GetAllMaterials()) {
+        mat->SetUniform("mvp", mvp);
+        mat->SetUniform("u_lightColor", m_diffuse);
+    }
+}
+
+glm::vec3 SpotLight::GetDirection() {
+    constexpr auto k_down = glm::vec3(0.0f, -1.0f, 0.0f);
+    return glm::normalize(glm::mat3(GetTransformMatrix()) * k_down);
+}
+
+void SpotLight::SetDirection(const glm::vec3& direction) {
+    const glm::vec3 d = glm::normalize(direction);
+    SetRotation({
+        glm::degrees(std::atan2(-d.z, -d.y)),
+        0.0f,
+        glm::degrees(std::asin(glm::clamp(d.x, -1.0f, 1.0f)))
+    });
 }
